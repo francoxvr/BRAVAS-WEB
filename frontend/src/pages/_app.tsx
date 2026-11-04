@@ -56,6 +56,14 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         fbq('init', '1515035893609516');
         fbq('track', 'PageView');
       `}</Script>
+      {/* Chat con bot de Bravas CRM. Va a la izquierda porque a la derecha está el botón de WhatsApp */}
+      <Script
+        src="https://bravas-crm.netlify.app/widget.js"
+        data-clave="1a5238339d984f918e507a4aad3e729d"
+        data-posicion="izquierda"
+        strategy="afterInteractive"
+      />
+
       <noscript>
         <img
           height="1"
