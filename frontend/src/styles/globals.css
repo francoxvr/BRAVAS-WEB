@@ -246,8 +246,7 @@ button {
   justify-content: center;
   z-index: 1000;
   box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
-  transition: all 0.3s ease;
-  animation: pulse-whatsapp 2s infinite;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
 }
 
@@ -258,18 +257,20 @@ button {
   left: -60%;
   width: 40%;
   height: 200%;
-  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.5), transparent);
-  transform: skewX(-20deg);
-  animation: whatsappSheen 3s ease-in-out infinite;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: translateX(0) skewX(-20deg);
+  /* Brillo discreto cada 6 s. Solo usa transform/opacity: no obliga a redibujar la página */
+  animation: whatsappSheen 6s ease-in-out infinite;
   pointer-events: none;
   z-index: 1;
+  will-change: transform;
 }
 
 @keyframes whatsappSheen {
-  0% { left: -60%; opacity: 0; }
-  30% { opacity: 1; }
-  60% { left: 140%; opacity: 0; }
-  100% { left: 140%; opacity: 0; }
+  0% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+  10% { opacity: 1; }
+  25% { transform: translateX(500%) skewX(-20deg); opacity: 0; }
+  100% { transform: translateX(500%) skewX(-20deg); opacity: 0; }
 }
 
 .whatsapp-float img {
@@ -318,19 +319,6 @@ button {
   opacity: 1;
 }
 
-@keyframes pulse-whatsapp {
-  0% {
-    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
-  }
-  50% {
-    box-shadow:
-      0 8px 25px rgba(37, 211, 102, 0.7),
-      0 0 0 10px rgba(37, 211, 102, 0.1);
-  }
-  100% {
-    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
-  }
-}
 
 .whatsapp-float svg {
   width: 32px;

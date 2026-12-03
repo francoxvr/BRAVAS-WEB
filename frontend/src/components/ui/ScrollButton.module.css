@@ -2,7 +2,7 @@
   position: fixed;
   bottom: 100px;
   z-index: 999;
-  animation: fadeInUp 0.5s ease, floatY 2.8s ease-in-out infinite;
+  animation: fadeInUp 0.5s ease; /* sin movimiento continuo: animaciones discretas (FIRE 2027) */
 }
 
 .left {
@@ -23,9 +23,8 @@
   height: 50px;
   border-radius: 50%;
   background: var(--gradient-primary);
-  opacity: 0.4;
+  opacity: 0;
   z-index: -1;
-  animation: pulseRing 2.5s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -44,7 +43,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 20px rgba(139, 0, 255, 0.4);
+  box-shadow: 0 6px 20px rgba(106, 61, 255, 0.4);
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
@@ -105,9 +104,9 @@
 }
 
 @keyframes clickPulse {
-  0% { box-shadow: 0 6px 20px rgba(139, 0, 255, 0.4); }
-  50% { box-shadow: 0 0 40px rgba(139, 0, 255, 0.8); }
-  100% { box-shadow: 0 6px 20px rgba(139, 0, 255, 0.4); }
+  0% { box-shadow: 0 6px 20px rgba(106, 61, 255, 0.4); }
+  50% { box-shadow: 0 0 40px rgba(106, 61, 255, 0.8); }
+  100% { box-shadow: 0 6px 20px rgba(106, 61, 255, 0.4); }
 }
 
 @media (max-width: 1024px) {

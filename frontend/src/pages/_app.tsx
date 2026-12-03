@@ -66,7 +66,17 @@ export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: Datos
         gtag('config', 'G-SF3KX3R5C2');
       `}</Script>
 
-      <Script id="meta-pixel" strategy="afterInteractive">{`
+      {/* Google Tag Manager (GTM-KGL4H86D). Hoy el contenedor está vacío; se carga al terminar la página. */}
+      <Script id="gtm" strategy="lazyOnload">{`
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-KGL4H86D');
+      `}</Script>
+
+      {/* Meta Pixel: se carga al terminar la página (la visita se registra igual, un instante después) */}
+      <Script id="meta-pixel" strategy="lazyOnload">{`
         !function(f,b,e,v,n,t,s)
         {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
         n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -83,7 +93,7 @@ export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: Datos
         src="https://bravas-crm.netlify.app/widget.js"
         data-clave="1a5238339d984f918e507a4aad3e729d"
         data-posicion="izquierda"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
 
       <noscript>

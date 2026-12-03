@@ -320,28 +320,25 @@
   gap: 20px;
   padding: 34px 0;
   border-bottom: 1px solid var(--fire-line-dark);
-  opacity: 0.4;
-  transition: opacity 0.5s ease;
 }
 
 .etapas li:first-child {
   border-top: 1px solid var(--fire-line-dark);
 }
 
-.etapas li.etapaActiva {
-  opacity: 1;
-}
 
 .etapaNumero {
   font-size: 44px;
   font-weight: var(--weight-titulo);
   font-style: italic;
   line-height: 1;
-  color: var(--fire-violet);
+  color: var(--text-muted);
+  transition: color 0.4s ease;
 }
 
+/* Las etapas ya recorridas se marcan en violeta (sobre claro el coral no tiene contraste suficiente) */
 .etapaActiva .etapaNumero {
-  color: var(--fire-coral);
+  color: var(--fire-violet);
 }
 
 .etapas h3 {
@@ -371,14 +368,13 @@
 }
 
 .metodologiaOscura .etapaNumero {
-  color: var(--fire-lavender);
+  color: rgba(248, 244, 237, 0.55);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .etapas li {
-    opacity: 1;
-  }
+.metodologiaOscura .etapaActiva .etapaNumero {
+  color: var(--fire-coral);
 }
+
 
 /* ---------- 5 · Tecnología ---------- */
 .tecnologia {
