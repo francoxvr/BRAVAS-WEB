@@ -251,6 +251,89 @@ export const HOME: FireHome = {
   },
 };
 
+/* ---------- Páginas internas ---------- */
+
+export interface Portada {
+  etiqueta: string;
+  titulo: string;
+  acento: string;
+  bajada: string;
+}
+
+export interface Cierre {
+  titulo: string;
+  bajada: string;
+  cta: Enlace;
+}
+
+export interface FirePaginas {
+  servicios: { seo: { titulo: string; descripcion: string }; portada: Portada; cierre: Cierre };
+  nosotros: { seo: { titulo: string; descripcion: string }; portada: Portada; cierre: Cierre };
+  contacto: { seo: { titulo: string; descripcion: string }; portada: Portada };
+  legal: { seo: { titulo: string; descripcion: string }; portada: Portada };
+}
+
+const cierreComun: Cierre = {
+  titulo: 'Hablemos de tu negocio.',
+  bajada: 'Contanos qué necesitás y armamos una propuesta a tu medida.',
+  cta: { texto: 'Hablemos de tu negocio', enlace: '/contacto' },
+};
+
+export const PAGINAS: FirePaginas = {
+  servicios: {
+    seo: {
+      titulo: 'Servicios de marketing, publicidad, tecnología y datos | Bravas',
+      descripcion:
+        'Publicidad digital y tradicional, estrategia, desarrollo web, CRM, automatización y analítica para empresas en Argentina. Conocé cómo trabajamos.',
+    },
+    portada: {
+      etiqueta: 'Servicios',
+      titulo: 'Estrategia',
+      acento: 'que vende.',
+      bajada: 'Publicidad, estrategia, tecnología y datos trabajando juntos para que tu inversión se convierta en negocio.',
+    },
+    cierre: cierreComun,
+  },
+  nosotros: {
+    seo: {
+      titulo: 'Nosotros: el equipo detrás de Bravas',
+      descripcion:
+        'Somos un equipo que combina planificación estratégica, medios digitales y tradicionales, tecnología y datos. Conocé a quienes fundaron Bravas.',
+    },
+    portada: {
+      etiqueta: 'Nosotros',
+      titulo: 'El fuego que',
+      acento: 'nos mueve.',
+      bajada: 'Planificación estratégica, experiencia en medios y una mirada integral del negocio.',
+    },
+    cierre: { ...cierreComun, titulo: 'Sumemos tu negocio a la conversación.' },
+  },
+  contacto: {
+    seo: {
+      titulo: 'Contacto | Bravas',
+      descripcion: 'Contanos qué necesita tu negocio. Escribinos por el formulario, WhatsApp o mail y te respondemos dentro de las 24 horas hábiles.',
+    },
+    portada: {
+      etiqueta: 'Contacto',
+      titulo: 'Construyamos tu',
+      acento: 'próxima estrategia.',
+      bajada: 'Contanos qué necesita tu negocio y te respondemos dentro de las 24 horas hábiles.',
+    },
+  },
+  legal: {
+    seo: {
+      titulo: 'Información legal | Bravas',
+      descripcion: 'Política de privacidad, cookies y términos y condiciones del sitio de Bravas.',
+    },
+    portada: {
+      etiqueta: 'Información legal',
+      titulo: 'Claro y',
+      acento: 'transparente.',
+      bajada: 'Cómo cuidamos tus datos y las condiciones de uso de este sitio.',
+    },
+  },
+};
+
 /** Equipo de fábrica (los datos reales se editan en el panel → Nosotros → Equipo). */
 export const EQUIPO: Integrante[] = [
   {

@@ -12,7 +12,7 @@ import styles from './HomeFire.module.css';
 // oscuro · claro · oscuro · violeta.
 
 /** Hace aparecer suavemente los elementos con data-revelar al entrar en pantalla. */
-function useRevelar() {
+export function useRevelar() {
   const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const elementos = raiz.current?.querySelectorAll<HTMLElement>('[data-revelar]');
@@ -68,34 +68,7 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
       <p className={styles.franja}>{home.franja}</p>
 
       {/* 2 · Áreas de negocio */}
-      <Seccion id="servicios" aria-labelledby="areas-titulo">
-        <div className={styles.encabezado} data-revelar>
-          <Etiqueta>{areas.etiqueta}</Etiqueta>
-          <Titulo id="areas-titulo">{areas.titulo}</Titulo>
-          <Bajada>{areas.bajada}</Bajada>
-        </div>
-        <div className={styles.areas}>
-          {areas.items.map((area) => (
-            <article key={area.codigo + area.nombre} className={styles.area} data-revelar>
-              <span className={styles.areaCodigo}>{area.codigo}</span>
-              <h3 className={styles.areaNombre}>{area.nombre}</h3>
-              <p className={styles.areaDescripcion}>{area.descripcion}</p>
-              {area.servicios.length > 0 && (
-                <ul className={styles.areaServicios}>
-                  {area.servicios.map((s) => (
-                    <li key={s.texto}>{s.texto}</li>
-                  ))}
-                </ul>
-              )}
-              {area.cta.texto && area.cta.enlace && (
-                <a href={area.cta.enlace} className={styles.areaEnlace} onClick={() => medir('cta_area', { area: area.codigo })}>
-                  {area.cta.texto} <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </article>
-          ))}
-        </div>
-      </Seccion>
+      <AreasNegocio {...areas} />
 
       {/* 3 · Diferencial */}
       <Seccion fondo="dark" id="diferencial" aria-labelledby="dif-titulo">
@@ -151,26 +124,7 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
       </Seccion>
 
       {/* 6 · Plataformas */}
-      <Seccion id="plataformas" aria-labelledby="plat-titulo">
-        <div className={styles.encabezado} data-revelar>
-          <Etiqueta>{plataformas.etiqueta}</Etiqueta>
-          <Titulo id="plat-titulo">{plataformas.titulo}</Titulo>
-          <Bajada>{plataformas.bajada}</Bajada>
-        </div>
-        <ul className={styles.plataformas} data-revelar>
-          {plataformas.lista.map((p) => (
-            <li key={p.nombre}>
-              {p.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element -- logo subido al panel
-                <img src={p.logo} alt={p.nombre} loading="lazy" decoding="async" />
-              ) : (
-                <span>{p.nombre}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {plataformas.nota && <p className={styles.nota}>{plataformas.nota}</p>}
-      </Seccion>
+      <Plataformas {...plataformas} />
 
       {/* 7 · Nosotros */}
       <Seccion fondo="dark" id="nosotros" aria-labelledby="nos-titulo" className={styles.nosotrosSeccion}>
@@ -248,7 +202,7 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
 }
 
 /** Metodología: las etapas se iluminan a medida que se hace scroll. */
-function Metodologia({ etiqueta, titulo, bajada, etapas }: DatosHome['home']['metodologia']) {
+export function Metodologia({ etiqueta, titulo, bajada, etapas, oscuro = false }: DatosHome['home']['metodologia'] & { oscuro?: boolean }) {
   const [actual, setActual] = useState(0);
   const lista = useRef<HTMLOListElement>(null);
 
@@ -268,8 +222,8 @@ function Metodologia({ etiqueta, titulo, bajada, etapas }: DatosHome['home']['me
   }, []);
 
   return (
-    <Seccion id="metodologia" aria-labelledby="met-titulo">
-      <div className={styles.metodologia}>
+    <Seccion fondo={oscuro ? 'dark' : 'light'} id="metodologia" aria-labelledby="met-titulo">
+      <div className={`${styles.metodologia} ${oscuro ? styles.metodologiaOscura : ''}`}>
         <div className={styles.metodologiaIntro}>
           <Etiqueta>{etiqueta}</Etiqueta>
           <Titulo id="met-titulo">{titulo}</Titulo>
@@ -290,6 +244,66 @@ function Metodologia({ etiqueta, titulo, bajada, etapas }: DatosHome['home']['me
           ))}
         </ol>
       </div>
+    </Seccion>
+  );
+}
+
+/** Las cuatro áreas de negocio (BRAVAS MEDIA / STRATEGY / TECH / DATA). */
+export function AreasNegocio({ etiqueta, titulo, bajada, items, nivel = 2 }: DatosHome['home']['areas'] & { nivel?: 1 | 2 }) {
+  return (
+    <Seccion id="servicios" aria-labelledby="areas-titulo">
+      <div className={styles.encabezado} data-revelar>
+        <Etiqueta>{etiqueta}</Etiqueta>
+        <Titulo id="areas-titulo">{titulo}</Titulo>
+        <Bajada>{bajada}</Bajada>
+      </div>
+      <div className={styles.areas}>
+        {items.map((area) => (
+          <article key={area.codigo + area.nombre} className={styles.area} data-revelar>
+            <span className={styles.areaCodigo}>{area.codigo}</span>
+            {nivel === 1 ? <h2 className={styles.areaNombre}>{area.nombre}</h2> : <h3 className={styles.areaNombre}>{area.nombre}</h3>}
+            <p className={styles.areaDescripcion}>{area.descripcion}</p>
+            {area.servicios.length > 0 && (
+              <ul className={styles.areaServicios}>
+                {area.servicios.map((s) => (
+                  <li key={s.texto}>{s.texto}</li>
+                ))}
+              </ul>
+            )}
+            {area.cta.texto && area.cta.enlace && (
+              <a href={area.cta.enlace} className={styles.areaEnlace} onClick={() => medir('cta_area', { area: area.codigo })}>
+                {area.cta.texto} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </Seccion>
+  );
+}
+
+/** Plataformas y medios con los que trabaja Bravas. */
+export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome['home']['plataformas']) {
+  return (
+    <Seccion id="plataformas" aria-labelledby="plat-titulo">
+      <div className={styles.encabezado} data-revelar>
+        <Etiqueta>{etiqueta}</Etiqueta>
+        <Titulo id="plat-titulo">{titulo}</Titulo>
+        <Bajada>{bajada}</Bajada>
+      </div>
+      <ul className={styles.plataformas} data-revelar>
+        {lista.map((p) => (
+          <li key={p.nombre}>
+            {p.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- logo subido al panel
+              <img src={p.logo} alt={p.nombre} loading="lazy" decoding="async" />
+            ) : (
+              <span>{p.nombre}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {nota && <p className={styles.nota}>{nota}</p>}
     </Seccion>
   );
 }

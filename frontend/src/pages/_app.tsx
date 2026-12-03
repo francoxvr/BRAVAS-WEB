@@ -8,7 +8,6 @@ import Footer from '@/components/layout/Footer'
 import ScrollToTop from '@/components/ui/ScrollToTop'
 import ScrollToBottom from '@/components/ui/ScrollToBottom'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
-import { useScrollAnimation } from '@/utils/useScrollAnimation'
 import type { DatosLayout } from '@/lib/fireData'
 
 // Tipografia oficial FIRE 2027. next/font la descarga en el build y la sirve desde el propio sitio
@@ -23,7 +22,6 @@ const inter = Inter({
 // Las páginas FIRE mandan en sus props los datos del panel para el header y el footer (fireData.ts).
 // Las que todavía no los mandan usan los textos de fábrica.
 export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: DatosLayout['sitio']; contacto?: DatosLayout['contacto'] }>) {
-  useScrollAnimation()
 
   return (
     <>

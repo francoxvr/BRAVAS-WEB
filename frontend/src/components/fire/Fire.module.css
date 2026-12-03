@@ -3,7 +3,7 @@
 /* ---------- Secciones ---------- */
 .section {
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* recorta la llama decorativa sin romper position: sticky */
   padding: var(--fire-section-y) 0;
 }
 

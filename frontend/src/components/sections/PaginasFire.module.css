@@ -1,0 +1,368 @@
+/* Páginas internas FIRE 2027 */
+
+/* ---------- Portada ---------- */
+.portada {
+  position: relative;
+  overflow: hidden;
+  background: var(--fire-ink);
+  color: var(--fire-paper);
+  background-image: radial-gradient(55% 80% at 90% 40%, rgba(106, 61, 255, 0.26), transparent 70%);
+}
+
+.portadaContenido {
+  position: relative;
+  z-index: 1;
+  max-width: var(--fire-max);
+  margin: 0 auto;
+  padding: clamp(72px, 10vw, 128px) var(--fire-gutter) clamp(64px, 8vw, 104px);
+}
+
+.portadaContenido > span {
+  color: var(--fire-lavender);
+}
+
+.portadaTitulo {
+  max-width: 860px;
+  margin: 18px 0 0;
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  font-size: clamp(46px, 7vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.portadaBajada {
+  margin-top: 26px;
+  max-width: 600px;
+  font-size: clamp(17px, 1.6vw, 20px);
+  color: rgba(248, 244, 237, 0.86);
+}
+
+.portadaLlama {
+  width: clamp(240px, 30vw, 400px);
+  height: auto;
+  right: clamp(-80px, -3vw, 0px);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.85;
+}
+
+/* ---------- Comunes ---------- */
+.dosColumnas {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 72px;
+  align-items: start;
+}
+
+.texto {
+  margin-top: 16px;
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.destacado {
+  padding: 36px;
+  border-left: 4px solid var(--fire-coral);
+  background: #EFE8DC;
+}
+
+.destacadoTitulo {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fire-violet-text);
+}
+
+.destacadoBajada {
+  margin-top: 14px;
+  font-size: 26px;
+  font-weight: var(--weight-titulo-2);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* En Servicios las áreas van sobre fondo claro alternando con la intro: se mantienen claras */
+.areasOscuro {
+  border-top: 1px solid var(--fire-line-dark);
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+.preguntas {
+  border-top: 1px solid var(--fire-line-light);
+}
+
+.pregunta {
+  border-bottom: 1px solid var(--fire-line-light);
+}
+
+.pregunta summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  padding: 22px 44px 22px 0;
+  font-size: 18px;
+  font-weight: var(--weight-subtitulo);
+}
+
+.pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.pregunta summary::after {
+  content: '+';
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--fire-coral);
+  transition: transform var(--transition-fast);
+}
+
+.pregunta[open] summary::after {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.respuesta {
+  padding: 0 0 22px;
+  max-width: 640px;
+  color: rgba(248, 244, 237, 0.82);
+}
+
+/* ---------- Cierre ---------- */
+.cierreContenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 48px;
+}
+
+/* ---------- Nosotros ---------- */
+.imagen {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.imagen img,
+.personaFoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.misionVision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+
+.mvTitulo {
+  margin: 16px 0 14px;
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: var(--weight-titulo-2);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.mvTexto {
+  max-width: 520px;
+  font-size: 17px;
+  color: rgba(248, 244, 237, 0.85);
+}
+
+.equipo {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+  gap: 48px;
+}
+
+.persona {
+  display: flex;
+  flex-direction: column;
+}
+
+.personaFoto {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fire-ink);
+  display: grid;
+  place-items: center;
+  font-size: 80px;
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  color: var(--fire-lavender);
+}
+
+.personaNombre {
+  margin-top: 20px;
+  font-size: 28px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.02em;
+}
+
+.personaRol {
+  margin-top: 4px;
+  font-weight: var(--weight-subtitulo);
+  color: var(--fire-violet-text);
+}
+
+.personaLinkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-weight: var(--weight-boton);
+  color: var(--fire-violet-text);
+}
+
+/* ---------- Contacto ---------- */
+.puntosClaros {
+  list-style: none;
+  margin-top: 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.puntosClaros li {
+  position: relative;
+  padding-left: 22px;
+  font-weight: var(--weight-subtitulo);
+}
+
+.puntosClaros li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  background: var(--fire-coral);
+}
+
+.canales {
+  list-style: none;
+  margin-top: 32px;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.canal {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: var(--weight-subtitulo);
+  word-break: break-word;
+}
+
+/* ---------- Legal ---------- */
+.legal {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.legalIndice {
+  position: sticky;
+  top: 110px;
+}
+
+.legalIndice ul {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  border-left: 2px solid var(--fire-line-dark);
+}
+
+.legalIndice a {
+  display: block;
+  padding: 8px 16px;
+  font-weight: var(--weight-subtitulo);
+}
+
+.legalIndice a:hover {
+  color: var(--fire-violet-text);
+}
+
+.legalSeccion {
+  max-width: 760px;
+  padding-bottom: 48px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--fire-line-dark);
+  scroll-margin-top: 100px;
+  overflow: visible;
+}
+
+.legalTitulo {
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+
+.legalBloque {
+  margin-top: 22px;
+}
+
+.legalBloque h3 {
+  font-size: 18px;
+  font-weight: var(--weight-boton);
+  margin-bottom: 6px;
+}
+
+.legalBloque p {
+  margin-top: 8px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .dosColumnas,
+  .misionVision {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 720px) {
+  .portadaLlama {
+    width: 60vw;
+    right: -22vw;
+    top: auto;
+    bottom: -20%;
+    transform: none;
+    opacity: 0.3;
+  }
+
+  .destacado {
+    padding: 26px;
+  }
+
+  .equipo {
+    grid-template-columns: 1fr;
+  }
+
+  .legal {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .legalIndice {
+    position: static;
+  }
+}

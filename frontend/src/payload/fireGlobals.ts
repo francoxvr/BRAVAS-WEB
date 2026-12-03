@@ -1,5 +1,5 @@
 import type { Field, GlobalConfig } from 'payload';
-import { HOME, SITIO } from '../content/fire';
+import { HOME, PAGINAS, SITIO } from '../content/fire';
 
 // Secciones del panel para la web FIRE 2027. Son NUEVAS (no modifican las anteriores), así que
 // agregarlas a la base de datos de producción solo crea tablas nuevas y no toca nada de lo cargado.
@@ -225,5 +225,42 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
     ],
   };
 
-  return [FireSitio, FireHome];
+  const seo = (d: { titulo: string; descripcion: string }) =>
+    grupo('seo', 'Google y redes', [
+      texto('titulo', 'Título para Google', d.titulo, { description: 'Ideal: hasta 60 caracteres.' }),
+      parrafo('descripcion', 'Descripción para Google', d.descripcion),
+    ]);
+  const portada = (d: { etiqueta: string; titulo: string; acento: string; bajada: string }) =>
+    grupo('portada', 'Portada', [
+      texto('etiqueta', 'Etiqueta chica', d.etiqueta),
+      texto('titulo', 'Título', d.titulo),
+      texto('acento', 'Final del título (en coral)', d.acento),
+      parrafo('bajada', 'Texto', d.bajada),
+    ]);
+  const cierre = (d: { titulo: string; bajada: string; cta: { texto: string; enlace: string } }) =>
+    grupo('cierre', 'Llamado final (franja violeta)', [texto('titulo', 'Título', d.titulo), parrafo('bajada', 'Texto', d.bajada), enlace('cta', 'Botón', d.cta)]);
+
+  const FirePaginas: GlobalConfig = {
+    slug: 'fire-paginas',
+    label: 'FIRE · Páginas internas',
+    admin: {
+      group: 'Web FIRE 2027',
+      description:
+        'Portada y SEO de Servicios, Nosotros, Contacto y Legal. El resto de sus textos se edita en las secciones "Servicios", "Nosotros", "Contacto" y "Legal" del panel; las áreas, la metodología y las plataformas, en "FIRE · Home".',
+    },
+    access,
+    fields: [
+      {
+        type: 'tabs',
+        tabs: [
+          { label: 'Servicios', fields: [grupo('servicios', 'Servicios', [seo(PAGINAS.servicios.seo), portada(PAGINAS.servicios.portada), cierre(PAGINAS.servicios.cierre)])] },
+          { label: 'Nosotros', fields: [grupo('nosotros', 'Nosotros', [seo(PAGINAS.nosotros.seo), portada(PAGINAS.nosotros.portada), cierre(PAGINAS.nosotros.cierre)])] },
+          { label: 'Contacto', fields: [grupo('contacto', 'Contacto', [seo(PAGINAS.contacto.seo), portada(PAGINAS.contacto.portada)])] },
+          { label: 'Legal', fields: [grupo('legal', 'Legal', [seo(PAGINAS.legal.seo), portada(PAGINAS.legal.portada)])] },
+        ],
+      },
+    ],
+  };
+
+  return [FireSitio, FireHome, FirePaginas];
 }
