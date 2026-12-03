@@ -1,7 +1,7 @@
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import Script from 'next/script'
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import '@/styles/globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
@@ -10,13 +10,16 @@ import ScrollToBottom from '@/components/ui/ScrollToBottom'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import type { DatosLayout } from '@/lib/fireData'
 
-// Tipografia oficial FIRE 2027. next/font la descarga en el build y la sirve desde el propio sitio
-// (sin pedirla a Google en cada visita), con los pesos que usa el manual: 400 a 900 y la italica.
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  style: ['normal', 'italic'],
+// Tipografia oficial FIRE 2027: Inter variable (pesos 100 a 900, normal e italica), guardada en el
+// propio proyecto (paquete @fontsource-variable/inter). No se pide a Google ni en el build ni en cada
+// visita. Solo el subconjunto "latin", que incluye tildes, ñ, ¿ y ¡.
+const inter = localFont({
+  src: [
+    { path: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', weight: '100 900', style: 'normal' },
+    { path: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-italic.woff2', weight: '100 900', style: 'italic' },
+  ],
   display: 'swap',
+  fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
 })
 
 // Las páginas FIRE mandan en sus props los datos del panel para el header y el footer (fireData.ts).
