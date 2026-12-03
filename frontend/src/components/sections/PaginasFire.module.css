@@ -41,7 +41,8 @@
 .portadaLlama {
   width: clamp(240px, 30vw, 400px);
   height: auto;
-  right: clamp(-80px, -3vw, 0px);
+  /* Alineada al contenido (1200 px), no al borde de la pantalla */
+  right: max(clamp(-80px, -3vw, 0px), calc((100% - var(--fire-max)) / 2 - 20px));
   top: 50%;
   transform: translateY(-50%);
   opacity: 0.85;

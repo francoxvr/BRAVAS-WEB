@@ -63,7 +63,9 @@
 .heroLlama {
   width: clamp(300px, 42vw, 560px);
   height: auto;
-  right: clamp(-120px, -4vw, -20px);
+  /* Alineada al borde derecho del contenido (1200 px), no al de la pantalla: en monitores anchos
+     queda cerca del título. En pantallas angostas se asoma un poco por el borde. */
+  right: max(clamp(-120px, -4vw, -20px), calc((100% - var(--fire-max)) / 2 - 60px));
   top: 50%;
   transform: translateY(-50%);
   opacity: 0.9;
