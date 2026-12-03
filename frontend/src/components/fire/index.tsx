@@ -152,15 +152,38 @@ export function Boton({
 declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
+// Eventos que también se informan a Meta (Pixel), con su nombre estándar.
+// Se diferencia el clic en WhatsApp ("Contact") del lead real confirmado ("Lead").
+const EVENTOS_META: Record<string, string> = {
+  generate_lead: 'Lead',
+  whatsapp_click: 'Contact',
+};
+
 /**
- * Manda un evento al dataLayer de Google Tag Manager. GTM decide a qué herramientas
- * reenviarlo (GA4, Meta…). Nunca se mandan datos personales (nombre, mail, teléfono).
+ * Registra un evento de medición. Nunca se mandan datos personales (nombre, mail, teléfono).
+ *
+ * Hoy GA4 (G-SF3KX3R5C2) y el Pixel de Meta se cargan directo en _app.tsx y el contenedor de GTM
+ * está vacío, así que el evento se manda:
+ *  - a GA4 con gtag('event', …)
+ *  - a Meta con fbq('track', …) solo para Lead y Contact
+ *  - al dataLayer, por si en el futuro se configura GTM.
+ * IMPORTANTE: si algún día se crean en GTM etiquetas para estos mismos eventos, hay que sacar los
+ * envíos directos de acá para no contarlos dos veces.
  */
 export function medir(evento: string, datos: Record<string, string | number> = {}) {
   if (typeof window === 'undefined') return;
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: evento, ...datos });
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: evento, ...datos });
+    window.gtag?.('event', evento, datos);
+    const meta = EVENTOS_META[evento];
+    if (meta) window.fbq?.('track', meta);
+  } catch {
+    // La medición nunca tiene que romper la web
+  }
 }

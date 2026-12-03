@@ -1,3 +1,11 @@
-# https://www.robotstxt.org/robotstxt.html
+# Bravas — https://bravasmarketing.com
 User-agent: *
-Disallow:
+Allow: /
+# Panel de administración y rutas internas: no se indexan
+Disallow: /payload-admin
+Disallow: /admin
+Disallow: /api/
+# Las fotos del equipo y los logos subidos al panel sí se pueden indexar
+Allow: /api/media/
+
+Sitemap: https://bravasmarketing.com/sitemap.xml

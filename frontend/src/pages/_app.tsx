@@ -51,7 +51,11 @@ export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: Datos
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/pwa/logo192.png" />
-        <link rel="apple-touch-icon" href="/assets/icons/pwa/logo192.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta key="og:image:width" property="og:image:width" content="1200" />
+        <meta key="og:image:height" property="og:image:height" content="630" />
+        <meta key="og:image:alt" property="og:image:alt" content="Bravas: Marketing es solo el comienzo." />
+        <meta key="og:locale" property="og:locale" content="es_AR" />
       </Head>
 
       <Script src="https://www.googletagmanager.com/gtag/js?id=G-SF3KX3R5C2" strategy="afterInteractive" />
