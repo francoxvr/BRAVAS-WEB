@@ -1,0 +1,156 @@
+/* Formulario FIRE: pensado para ir sobre la sección violeta (Electric Violet) */
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+  align-content: start; /* los campos de una misma fila quedan alineados aunque uno tenga ayuda abajo */
+}
+
+.campo label {
+  font-size: 14px;
+  font-weight: var(--weight-subtitulo);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px; /* 16px evita el zoom automático en iPhone */
+  color: var(--fire-ink);
+  background: var(--fire-paper);
+  border: 2px solid transparent;
+  border-radius: var(--fire-radius);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: var(--fire-coral);
+}
+
+.campo input:user-invalid,
+.campo textarea:user-invalid {
+  border-color: var(--fire-coral);
+}
+
+.ayuda {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.consentimiento {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.consentimiento input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--fire-coral);
+}
+
+.consentimiento a {
+  text-decoration: underline;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.enviar {
+  min-height: 52px;
+  padding: 14px 28px;
+  background: var(--fire-coral);
+  color: var(--fire-ink);
+  font-weight: var(--weight-boton);
+  font-size: 16px;
+  border-radius: var(--fire-radius);
+  transition: background var(--transition-fast);
+}
+
+.enviar:hover:not(:disabled) {
+  background: #FF8282;
+}
+
+.enviar:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.obligatorios {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.error {
+  min-height: 1em;
+  font-weight: var(--weight-subtitulo);
+  color: var(--fire-paper);
+}
+
+.error:not(:empty) {
+  padding: 12px 14px;
+  background: var(--fire-ink);
+  border-left: 4px solid var(--fire-coral);
+}
+
+.exito {
+  padding: 32px;
+  background: var(--fire-ink);
+  color: var(--fire-paper);
+  border-left: 4px solid var(--fire-coral);
+}
+
+.exitoTitulo {
+  font-size: 22px;
+  font-weight: var(--weight-titulo-2);
+  line-height: 1.3;
+}
+
+.otra {
+  margin-top: 18px;
+  color: var(--fire-lavender);
+  text-decoration: underline;
+  font-weight: var(--weight-subtitulo);
+}
+
+@media (max-width: 640px) {
+  .fila {
+    grid-template-columns: 1fr;
+  }
+}

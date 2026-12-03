@@ -1,55 +1,114 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { useRouter } from 'next/router';
+import { Logo, medir } from '@/components/fire';
+import { SITIO, type FireSitio } from '@/content/fire';
 import styles from './Header.module.css';
-import { getSiteConfig } from '@/lib/queries';
 
-interface NavItem { label: string; href: string; }
+// Header FIRE 2027: logo oficial, menú y botón principal. En celular, menú desplegable accesible
+// (se abre con el botón, se cierra con Escape, al elegir una opción o al tocar afuera).
 
-const DEFAULT_NAV: NavItem[] = [
-  { href: '/', label: 'Home' },
-  { href: '/servicios', label: 'Servicios' },
-  { href: '/nosotros', label: 'Nosotros' },
-  { href: '/contacto', label: 'Contacto' },
-];
-
-export default function Header() {
-  const { darkMode, toggleTheme } = useTheme();
-  const [scrolled, setScrolled] = useState(false);
-  const [navItems, setNavItems] = useState<NavItem[]>(DEFAULT_NAV);
-  const [logo, setLogo] = useState<string | null>(null);
+export default function Header({ sitio = SITIO }: { sitio?: FireSitio }) {
+  const [abierto, setAbierto] = useState(false);
+  const [conSombra, setConSombra] = useState(false);
+  const idMenu = useId();
+  const boton = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+    const alScrollear = () => setConSombra(window.scrollY > 8);
+    alScrollear();
+    window.addEventListener('scroll', alScrollear, { passive: true });
+    return () => window.removeEventListener('scroll', alScrollear);
   }, []);
 
+  // Cerrar el menú al cambiar de página
   useEffect(() => {
-    getSiteConfig().then((d: { nav?: NavItem[]; logo?: string } | null) => {
-      if (d?.nav?.length) setNavItems(d.nav);
-      if (d?.logo) setLogo(d.logo);
-    });
-  }, []);
+    const cerrar = () => setAbierto(false);
+    router.events.on('routeChangeStart', cerrar);
+    return () => router.events.off('routeChangeStart', cerrar);
+  }, [router.events]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAbierto(false);
+        boton.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', alTeclear);
+    return () => document.removeEventListener('keydown', alTeclear);
+  }, [abierto]);
+
+  const activo = (enlace: string) => (enlace === '/' ? router.pathname === '/' : router.pathname.startsWith(enlace));
 
   return (
-    <header data-app-header="true" className={`${styles.headerSticky} ${scrolled ? styles.headerScrolled : ''}`}>
-      <div className={styles.headerContent}>
-        <div className={styles.brandRow}>
-          <Link href="/" aria-label="Ir al inicio" className={styles.logoLink}>
-            <img src={logo ?? '/assets/icons/pwa/logo192.png'} alt="Bravas" className={styles.logoImg} />
+    <header className={`${styles.header} ${conSombra ? styles.conSombra : ''}`}>
+      <a href="#contenido" className={styles.saltar}>
+        Saltar al contenido
+      </a>
+      <div className={styles.barra}>
+        <Link href="/" aria-label="Bravas, ir al inicio" className={styles.logo}>
+          <Logo version="fondo-oscuro" ancho={150} />
+        </Link>
+
+        <nav aria-label="Principal" className={styles.navEscritorio}>
+          <ul>
+            {sitio.menu.map((item) => (
+              <li key={item.enlace + item.texto}>
+                <Link href={item.enlace} aria-current={activo(item.enlace) ? 'page' : undefined}>
+                  {item.texto}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href={sitio.cta.enlace} className={styles.cta} onClick={() => medir('cta_principal', { ubicacion: 'header' })}>
+            {sitio.cta.texto}
           </Link>
-        </div>
-        <nav className={styles.navMenu} aria-label="Navegación principal">
-          {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.navItem}>{item.label}</Link>
-          ))}
-          <button onClick={toggleTheme} className={styles.themeToggle} aria-label="Cambiar tema">
-            {darkMode ? <Sun size={18} fill="#4e1a6b" stroke="#4e1a6b" /> : <Moon size={18} fill="#eecb7c" stroke="#eecb7c" />}
-          </button>
+        </nav>
+
+        <button
+          ref={boton}
+          type="button"
+          className={styles.botonMenu}
+          aria-expanded={abierto}
+          aria-controls={idMenu}
+          onClick={() => setAbierto((v) => !v)}
+        >
+          <span className="sr-only">{abierto ? 'Cerrar menú' : 'Abrir menú'}</span>
+          <span className={`${styles.hamburguesa} ${abierto ? styles.cruz : ''}`} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
+      </div>
+
+      <div id={idMenu} className={`${styles.panelMovil} ${abierto ? styles.panelAbierto : ''}`} hidden={!abierto}>
+        <nav aria-label="Principal (celular)">
+          <ul>
+            {sitio.menu.map((item) => (
+              <li key={item.enlace + item.texto}>
+                <Link href={item.enlace} aria-current={activo(item.enlace) ? 'page' : undefined} onClick={() => setAbierto(false)}>
+                  {item.texto}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={sitio.cta.enlace}
+            className={styles.cta}
+            onClick={() => {
+              setAbierto(false);
+              medir('cta_principal', { ubicacion: 'menu_celular' });
+            }}
+          >
+            {sitio.cta.texto}
+          </Link>
         </nav>
       </div>
+      {abierto && <div className={styles.velo} onClick={() => setAbierto(false)} aria-hidden="true" />}
     </header>
   );
 }

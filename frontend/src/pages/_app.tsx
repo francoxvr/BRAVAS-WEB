@@ -1,31 +1,51 @@
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import Script from 'next/script'
+import { Inter } from 'next/font/google'
 import '@/styles/globals.css'
-import { ThemeProvider } from '@/context/ThemeContext'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import ScrollToTop from '@/components/ui/ScrollToTop'
 import ScrollToBottom from '@/components/ui/ScrollToBottom'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
 import { useScrollAnimation } from '@/utils/useScrollAnimation'
+import type { DatosLayout } from '@/lib/fireData'
 
-export default function MyApp({ Component, pageProps }: AppProps) {
+// Tipografia oficial FIRE 2027. next/font la descarga en el build y la sirve desde el propio sitio
+// (sin pedirla a Google en cada visita), con los pesos que usa el manual: 400 a 900 y la italica.
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+})
+
+// Las páginas FIRE mandan en sus props los datos del panel para el header y el footer (fireData.ts).
+// Las que todavía no los mandan usan los textos de fábrica.
+export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: DatosLayout['sitio']; contacto?: DatosLayout['contacto'] }>) {
   useScrollAnimation()
 
   return (
     <>
+      <style jsx global>{`
+        :root {
+          --font-inter: ${inter.style.fontFamily};
+        }
+      `}</style>
       <Head>
-        <title>Bravas Marketing</title>
+        {/* Valores por defecto: cada página puede reemplazarlos usando la misma "key" */}
+        <title key="title">Bravas Marketing</title>
         <meta
+          key="description"
           name="description"
-          content="Estrategias de marketing digital que funcionan. Más ventas, más clientes, más resultados."
+          content="Estrategia, publicidad, tecnología y datos para impulsar el crecimiento de tu negocio."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta property="og:title" content="Bravas Marketing — Estrategias digitales que generan resultados" />
-        <meta property="og:description" content="Agencia de marketing digital en Córdoba. Publicidad, branding, contenido y analítica para hacer crecer tu negocio." />
+        <meta key="og:title" property="og:title" content="Bravas Marketing — Estrategia que vende" />
+        <meta key="og:description" property="og:description" content="Estrategia, publicidad, tecnología y datos para empresas en Argentina. Marketing es solo el comienzo." />
         <meta property="og:image" content="https://bravasmarketing.com/og-image.png" />
-        <meta property="og:url" content="https://bravasmarketing.com" />
+        <meta key="og:url" property="og:url" content="https://bravasmarketing.com" />
+        <meta key="theme-color" name="theme-color" content="#1A0D2B" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Bravas Marketing" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -74,16 +94,16 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         />
       </noscript>
 
-      <ThemeProvider>
-        <Header />
-        <main className="mainContent">
+      <div className="app-container">
+        <Header sitio={pageProps.sitio} />
+        <main id="contenido" className="mainContent">
           <Component {...pageProps} />
         </main>
-        <Footer />
+        <Footer sitio={pageProps.sitio} contacto={pageProps.contacto} />
         <ScrollToTop />
         <ScrollToBottom />
         <WhatsAppButton />
-      </ThemeProvider>
+      </div>
     </>
   )
 }

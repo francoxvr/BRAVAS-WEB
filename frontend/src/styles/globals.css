@@ -10,37 +10,73 @@
   scroll-margin-top: 90px;
 }
 
+/* ==========================================================================
+   Sistema de marca BRAVAS FIRE 2027 (manual de identidad V1)
+   Todos los colores de la web salen de aca. Proporcion sugerida:
+   Deep Purple 45 % · Warm White 30 % · Electric Violet 12 % · Soft Lavender 8 % · Fire Coral 5 %
+   ========================================================================== */
 :root {
-  --purple-600: #4e1a6b;
-  --purple-700: #3d1454;
-  --purple-800: #2e0f3f;
-  --purple-900: #200a2d;
-  --purple-950: #120618;
-  --gold-500: #eecb7c;
-  --gold-600: #e0b85a;
-  --cream-100: #e8dcc2;
-  --cream-200: #ddd0b0;
-  --violet-dark: #4e1a6b;
-  --indigo-600: #4e1a6b;
-  --indigo-700: #3d1454;
-  
-  --gradient-primary: #4e1a6b;
-  --gradient-violeta: #4e1a6b;
-  --gradient-indigo: #4e1a6b;
-  
-  --bg-primary: #ffffff;
-  --bg-secondary: #e8dcc2;
-  --bg-hero-light: #f5f0e8;
-  
-  --text-primary: #1a1a1a;
-  --text-secondary: #444;
-  --text-muted: #888;
-  
-  --card-bg: #ffffff;
-  --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  
-  --header-bg: rgba(255, 255, 255, 0.95);
-  
+  /* Paleta oficial */
+  --fire-ink: #1A0D2B;      /* Deep Purple: color principal, fondos oscuros y texto */
+  --fire-violet: #6A3DFF;   /* Electric Violet: accion y secundario */
+  --fire-lavender: #C29BFF; /* Soft Lavender: recursos graficos y contraste sobre oscuro */
+  --fire-coral: #FF6B6B;    /* Fire Coral: acento y llamados a la accion (usar poco) */
+  --fire-paper: #F8F4ED;    /* Warm White: fondos claros y texto sobre oscuro */
+
+  /* Derivados (mismas tintas, distinta intensidad) */
+  --fire-ink-soft: #291747;              /* paneles sobre fondo oscuro */
+  --fire-violet-text: #4F24C8;           /* violeta para texto chico sobre claro (contraste AA) */
+  --fire-line-dark: rgba(26, 13, 43, 0.14);
+  --fire-line-light: rgba(248, 244, 237, 0.18);
+  --fire-gradient: linear-gradient(35deg, #7722A9 0%, #F04B86 53%, #FF9160 100%); /* degradé de la llama */
+
+  /* Tipografia: Inter (se carga con next/font en _app.tsx) */
+  --font-fire: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --weight-titulo: 900;     /* titulares principales, en italica */
+  --weight-titulo-2: 800;   /* titulares secundarios */
+  --weight-subtitulo: 600;
+  --weight-boton: 700;
+  --weight-descriptor: 500;
+  --weight-texto: 400;
+
+  /* Medidas */
+  --fire-max: 1200px;
+  --fire-gutter: clamp(20px, 4vw, 28px);
+  --fire-section-y: clamp(64px, 9vw, 112px);
+  --fire-radius: 4px; /* bordes apenas redondeados: el manual evita lo "redondito" */
+
+  /* Variables anteriores, adaptadas a la paleta FIRE para que las paginas
+     que todavia no se redisenaron no queden con los colores viejos */
+  --purple-600: var(--fire-ink);
+  --purple-700: var(--fire-ink);
+  --purple-800: var(--fire-ink);
+  --purple-900: var(--fire-ink);
+  --purple-950: var(--fire-ink);
+  --gold-500: var(--fire-coral);
+  --gold-600: var(--fire-coral);
+  --cream-100: var(--fire-paper);
+  --cream-200: #EDE6DA;
+  --violet-dark: var(--fire-ink);
+  --indigo-600: var(--fire-violet);
+  --indigo-700: var(--fire-ink);
+
+  --gradient-primary: var(--fire-ink);
+  --gradient-violeta: var(--fire-violet);
+  --gradient-indigo: var(--fire-ink);
+
+  --bg-primary: var(--fire-paper);
+  --bg-secondary: #EDE6DA;
+  --bg-hero-light: var(--fire-paper);
+
+  --text-primary: var(--fire-ink);
+  --text-secondary: #3B2D4D;
+  --text-muted: #6B6077;
+
+  --card-bg: #FFFFFF;
+  --card-shadow: none;
+
+  --header-bg: var(--fire-ink);
+
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
 }
@@ -57,8 +93,8 @@ body {
 }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-fire);
+  font-weight: var(--weight-texto);
   background-color: var(--bg-primary);
   color: var(--text-primary);
   overflow-x: hidden;
@@ -71,19 +107,7 @@ body {
    En mobile el header pasa a layout en columna (logo + menu apilados) y
    ocupa mas alto, asi que necesita mas espacio de separacion. */
 .mainContent {
-  padding-top: 80px;
-}
-
-@media (max-width: 768px) {
-  .mainContent {
-    padding-top: 132px;
-  }
-}
-
-@media (max-width: 480px) {
-  .mainContent {
-    padding-top: 116px;
-  }
+  padding-top: 72px; /* alto del header FIRE */
 }
 
 .app-container {
@@ -97,19 +121,35 @@ body {
   max-width: 100vw;
 }
 
-.app-container.dark {
-  --bg-primary: #0f0f14;
-  --bg-secondary: #1a1a25;
-  --bg-hero-light: #1a1025;
-  --text-primary: #ffffff;
-  --text-secondary: #e0e0e0;
-  --text-muted: #999;
-  --card-bg: #1e1e2e;
-  --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-  --header-bg: rgba(0, 0, 0, 0.95);
-  --gradient-primary: #4e1a6b;
-  background-color: #0f0f14;
-  color: #ffffff;
+/* Foco visible para quien navega con teclado (WCAG 2.2) */
+:focus-visible {
+  outline: 3px solid var(--fire-violet);
+  outline-offset: 3px;
+}
+
+/* Quien pidio menos movimiento en su sistema no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 section {

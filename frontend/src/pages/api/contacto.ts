@@ -69,9 +69,10 @@ function contactEmailHtml(payload: Record<string, string>, siteUrl: string): str
         <table style="width:100%;border-collapse:collapse">
           <tr><td style="padding:8px 0;color:#666;width:140px">Nombre:</td><td style="padding:8px 0;font-weight:bold">${safe.nombre}</td></tr>
           <tr><td style="padding:8px 0;color:#666">Email:</td><td style="padding:8px 0"><a href="mailto:${safe.email}">${safe.email}</a></td></tr>
-          <tr><td style="padding:8px 0;color:#666">Teléfono:</td><td style="padding:8px 0">${safe.telefono}</td></tr>
+          <tr><td style="padding:8px 0;color:#666">WhatsApp:</td><td style="padding:8px 0">${safe.telefono}</td></tr>
           <tr><td style="padding:8px 0;color:#666">Empresa:</td><td style="padding:8px 0">${safe.empresa}</td></tr>
           <tr><td style="padding:8px 0;color:#666">Servicio:</td><td style="padding:8px 0">${safe.servicio}</td></tr>
+          <tr><td style="padding:8px 0;color:#666">Objetivo:</td><td style="padding:8px 0">${safe.objetivo}</td></tr>
         </table>
         <div style="margin-top:16px;padding:16px;background:white;border-radius:6px;border-left:4px solid #4e1a6b">
           <p style="color:#666;margin:0 0 8px;font-size:13px">MENSAJE:</p>
@@ -110,13 +111,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ error: 'El formulario no está configurado todavía.' });
   }
 
-  const body = req.body;
+  const body = req.body ?? {};
+
+  // Antispam: el campo trampa "sitio_web" solo lo completan los robots, y una persona tarda más de
+  // 3 segundos en llenar el formulario. Al robot se le responde "ok" para que no reintente.
+  if (cleanText(body.sitio_web, 200) || (typeof body.segundos === 'number' && body.segundos < 3)) {
+    return res.status(200).json({ ok: true, message: 'Mensaje enviado correctamente' });
+  }
+  // El formulario nuevo manda la casilla de privacidad; si viene en "no", no se envía
+  if (body.consentimiento === false) {
+    return res.status(400).json({ error: 'Para enviar la consulta tenés que aceptar la política de privacidad.' });
+  }
+
   const payload = {
     nombre: cleanText(body.nombre, 90),
     email: cleanText(body.email, 120).toLowerCase(),
-    telefono: cleanText(body.telefono, 40),
+    // El formulario FIRE lo llama "whatsapp"; el anterior, "telefono"
+    telefono: cleanText(body.whatsapp ?? body.telefono, 40),
     empresa: cleanText(body.empresa, 90),
     servicio: cleanText(body.servicio, 80),
+    objetivo: cleanText(body.objetivo, 80),
     mensaje: cleanMultilineText(body.mensaje, 1600),
   };
 

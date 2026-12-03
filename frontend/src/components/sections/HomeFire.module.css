@@ -1,0 +1,751 @@
+/* Home BRAVAS FIRE 2027 — estética editorial: titulares grandes, líneas finas, sin sombras ni tarjetas redondeadas. */
+
+/* ---------- Aparición al hacer scroll ---------- */
+.raiz [data-revelar] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.raiz [data-revelar].visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raiz [data-revelar] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sin JavaScript, todo visible */
+:global(.no-js) .raiz [data-revelar] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Comunes ---------- */
+.encabezado {
+  max-width: 820px;
+  margin-bottom: 56px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+/* ---------- 1 · Portada ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--fire-ink);
+  color: var(--fire-paper);
+  /* Curva suave del isotipo como luz de fondo, muy controlada */
+  background-image: radial-gradient(60% 70% at 85% 35%, rgba(106, 61, 255, 0.28), transparent 70%);
+}
+
+.heroContenido {
+  position: relative;
+  z-index: 1;
+  max-width: var(--fire-max);
+  min-height: min(calc(100svh - 72px), 760px);
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 120px) var(--fire-gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.heroLlama {
+  width: clamp(300px, 42vw, 560px);
+  height: auto;
+  right: clamp(-120px, -4vw, -20px);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.9;
+  animation: respirar 9s ease-in-out infinite;
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-52%) scale(1.025);
+  }
+}
+
+.heroTitulo {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 820px;
+  margin: 0;
+}
+
+.heroEtiqueta {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fire-lavender);
+  line-height: 1.5;
+}
+
+.heroGrande {
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  font-size: clamp(50px, 8vw, 112px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.heroBajada {
+  margin-top: 28px;
+  max-width: 560px;
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.55;
+  color: rgba(248, 244, 237, 0.88);
+}
+
+/* ---------- Franja ---------- */
+.franja {
+  background: var(--fire-violet);
+  color: #fff;
+  text-align: center;
+  padding: 16px var(--fire-gutter);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: pre-wrap;
+}
+
+/* ---------- 2 · Áreas ---------- */
+.areas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--fire-line-dark);
+}
+
+.area {
+  padding: 40px 40px 44px 0;
+  border-bottom: 1px solid var(--fire-line-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+.area:nth-child(even) {
+  padding: 40px 0 44px 40px;
+  border-left: 1px solid var(--fire-line-dark);
+}
+
+.areaCodigo {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--fire-violet-text);
+}
+
+.areaNombre {
+  margin: 10px 0 12px;
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.areaDescripcion {
+  max-width: 460px;
+  color: var(--text-secondary);
+}
+
+.areaServicios {
+  list-style: none;
+  margin: 22px 0 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  font-size: 15px;
+  font-weight: var(--weight-descriptor);
+}
+
+.areaServicios li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.areaServicios li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  background: var(--fire-coral);
+  border-radius: 1px;
+}
+
+.areaEnlace {
+  margin-top: auto;
+  align-self: flex-start;
+  font-weight: var(--weight-boton);
+  color: var(--fire-violet-text);
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.areaEnlace:hover {
+  color: var(--fire-ink);
+}
+
+/* ---------- 3 · Diferencial ---------- */
+.recorrido {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  counter-reset: paso;
+}
+
+.recorridoPaso {
+  position: relative;
+  padding: 22px 18px 22px 0;
+  border-top: 3px solid var(--fire-lavender);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Flecha entre pasos */
+.recorridoPaso:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  top: -16px;
+  right: 6px;
+  font-size: 20px;
+  color: var(--fire-coral);
+  background: var(--fire-ink);
+  padding: 0 4px;
+}
+
+.recorridoPaso:last-child {
+  border-top-color: var(--fire-coral);
+}
+
+.recorridoNumero {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--fire-coral);
+}
+
+.recorridoPaso strong {
+  font-size: 19px;
+  font-weight: var(--weight-titulo-2);
+  line-height: 1.15;
+}
+
+.recorridoTexto {
+  font-size: 14px;
+  color: rgba(248, 244, 237, 0.75);
+}
+
+.puntos {
+  list-style: none;
+  margin-top: 64px;
+  padding-top: 40px;
+  border-top: 1px solid var(--fire-line-light);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 40px;
+}
+
+.puntos li {
+  position: relative;
+  padding-left: 32px;
+  font-size: 17px;
+  font-weight: var(--weight-subtitulo);
+}
+
+.puntos li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 20px;
+  height: 20px;
+  background: var(--fire-gradient);
+  /* tilde */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.6 14.2 3.4 10l1.4-1.4 2.8 2.8 7.6-7.6 1.4 1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.6 14.2 3.4 10l1.4-1.4 2.8 2.8 7.6-7.6 1.4 1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- 4 · Metodología ---------- */
+.metodologia {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 72px;
+  align-items: start;
+}
+
+.metodologiaIntro {
+  position: sticky;
+  top: 120px;
+}
+
+.progreso {
+  margin-top: 36px;
+  height: 4px;
+  background: var(--fire-line-dark);
+}
+
+.progreso span {
+  display: block;
+  height: 100%;
+  background: var(--fire-gradient);
+  transition: width 0.5s ease;
+}
+
+.etapas {
+  list-style: none;
+}
+
+.etapas li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 20px;
+  padding: 34px 0;
+  border-bottom: 1px solid var(--fire-line-dark);
+  opacity: 0.4;
+  transition: opacity 0.5s ease;
+}
+
+.etapas li:first-child {
+  border-top: 1px solid var(--fire-line-dark);
+}
+
+.etapas li.etapaActiva {
+  opacity: 1;
+}
+
+.etapaNumero {
+  font-size: 44px;
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  line-height: 1;
+  color: var(--fire-violet);
+}
+
+.etapaActiva .etapaNumero {
+  color: var(--fire-coral);
+}
+
+.etapas h3 {
+  font-size: 26px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.02em;
+}
+
+.etapas p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etapas li {
+    opacity: 1;
+  }
+}
+
+/* ---------- 5 · Tecnología ---------- */
+.tecnologia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.herramientas {
+  list-style: none;
+  margin: 28px 0 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 28px;
+}
+
+.herramientas li {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fire-line-light);
+}
+
+.herramientas strong {
+  font-size: 16px;
+  font-weight: var(--weight-boton);
+}
+
+.herramientas span {
+  font-size: 14px;
+  color: rgba(248, 244, 237, 0.72);
+}
+
+.panel {
+  margin: 0;
+  padding: 26px;
+  background: var(--fire-ink-soft);
+  border: 1px solid var(--fire-line-light);
+  border-radius: 6px;
+}
+
+.panelCabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panelEtiqueta {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fire-ink);
+  background: var(--fire-lavender);
+  padding: 5px 9px;
+  border-radius: 2px;
+}
+
+.panelPuntos {
+  display: flex;
+  gap: 6px;
+}
+
+.panelPuntos i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fire-line-light);
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.metrica {
+  background: var(--fire-ink);
+  padding: 14px;
+  border-radius: 4px;
+}
+
+.metrica small {
+  display: block;
+  font-size: 12px;
+  color: var(--fire-lavender);
+}
+
+.metrica b {
+  display: block;
+  margin-top: 6px;
+  font-size: 26px;
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 120px;
+  margin: 24px 0;
+}
+
+.barras i {
+  flex: 1;
+  background: linear-gradient(180deg, var(--fire-coral), var(--fire-violet));
+  border-radius: 3px 3px 0 0;
+  opacity: 0.9;
+}
+
+.embudo {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.embudo span {
+  display: block;
+  padding: 8px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: var(--weight-subtitulo);
+  background: rgba(194, 155, 255, 0.16);
+  border-left: 3px solid var(--fire-coral);
+}
+
+.panelAviso {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--fire-lavender);
+}
+
+/* ---------- 6 · Plataformas ---------- */
+.plataformas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  border-top: 1px solid var(--fire-line-dark);
+  border-left: 1px solid var(--fire-line-dark);
+}
+
+.plataformas li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 108px;
+  padding: 20px;
+  border-right: 1px solid var(--fire-line-dark);
+  border-bottom: 1px solid var(--fire-line-dark);
+  text-align: center;
+  font-size: 18px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.01em;
+}
+
+.plataformas img {
+  max-width: 140px;
+  max-height: 44px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.nota {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- 7 · Nosotros ---------- */
+.nosotrosLlama {
+  width: 420px;
+  height: auto;
+  right: -140px;
+  top: -40px;
+  opacity: 0.14;
+}
+
+.equipo {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.persona {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.foto,
+.fotoVacia {
+  width: 150px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 4px;
+  filter: contrast(1.08);
+}
+
+.fotoVacia {
+  display: grid;
+  place-items: center;
+  background: var(--fire-ink-soft);
+  font-size: 56px;
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  color: var(--fire-lavender);
+}
+
+.personaNombre {
+  font-size: 24px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.02em;
+}
+
+.personaRol {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: var(--weight-descriptor);
+  color: var(--fire-coral);
+}
+
+.personaTexto {
+  margin-top: 12px;
+  font-size: 15px;
+  color: rgba(248, 244, 237, 0.8);
+}
+
+.personaLinkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: var(--weight-boton);
+  color: var(--fire-lavender);
+}
+
+/* ---------- 8 · Contacto ---------- */
+.contacto {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.otrosCanales {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+  justify-items: start;
+}
+
+.canalWhatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 20px;
+  background: var(--fire-ink);
+  color: var(--fire-paper);
+  font-weight: var(--weight-boton);
+  border-radius: var(--fire-radius);
+}
+
+.canalWhatsapp:hover {
+  background: #24123d;
+}
+
+.canalMail {
+  font-weight: var(--weight-subtitulo);
+  border-bottom: 1px solid currentColor;
+  word-break: break-word;
+}
+
+/* ---------- Responsive (mobile-first en el contenido; acá los ajustes) ---------- */
+@media (max-width: 1024px) {
+  .recorrido {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 28px;
+  }
+
+  .recorridoPaso:nth-child(3)::after {
+    display: none;
+  }
+
+  .puntos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .metodologia,
+  .tecnologia,
+  .contacto {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .metodologiaIntro {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .heroLlama {
+    width: 78vw;
+    right: -30vw;
+    top: auto;
+    bottom: -8%;
+    transform: none;
+    opacity: 0.35;
+    animation: none;
+  }
+
+  .heroContenido {
+    min-height: min(calc(100svh - 72px), 720px);
+    justify-content: flex-start;
+  }
+
+  .areas {
+    grid-template-columns: 1fr;
+  }
+
+  .area,
+  .area:nth-child(even) {
+    padding: 32px 0;
+    border-left: none;
+  }
+
+  .areaServicios {
+    grid-template-columns: 1fr;
+  }
+
+  .recorrido {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .recorridoPaso {
+    padding: 18px 0 18px 0;
+  }
+
+  .recorridoPaso::after {
+    display: none;
+  }
+
+  .puntos {
+    grid-template-columns: 1fr;
+  }
+
+  .etapas li {
+    grid-template-columns: 52px 1fr;
+    padding: 26px 0;
+  }
+
+  .etapaNumero {
+    font-size: 34px;
+  }
+
+  .herramientas {
+    grid-template-columns: 1fr;
+  }
+
+  .metricas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .persona {
+    grid-template-columns: 110px 1fr;
+    gap: 18px;
+  }
+
+  .foto,
+  .fotoVacia {
+    width: 110px;
+  }
+
+  .franja {
+    letter-spacing: 0.14em;
+  }
+
+  .plataformas li {
+    min-height: 84px;
+    font-size: 16px;
+  }
+}

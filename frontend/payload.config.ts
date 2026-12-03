@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig, type CollectionConfig, type Field, type GlobalConfig } from 'payload'
 import { vercelBlobStorage } from './src/lib/vercelBlobStorage'
+import { crearGlobalesFire } from './src/payload/fireGlobals'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -462,7 +463,7 @@ export default buildConfig({
     admin: '/payload-admin',
   },
   collections: [Users, Media],
-  globals: [SiteConfig, Footer, Home, Servicios, Nosotros, Contacto, Legal],
+  globals: [SiteConfig, Footer, Home, Servicios, Nosotros, Contacto, Legal, ...crearGlobalesFire({ publicRead, loggedInOnly })],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || 'bravas-local-payload-secret-change-me',
   db,

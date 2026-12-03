@@ -1,0 +1,140 @@
+/* Piezas base del sistema FIRE 2027. Las secciones de la web se arman con estas. */
+
+/* ---------- Secciones ---------- */
+.section {
+  position: relative;
+  overflow: hidden;
+  padding: var(--fire-section-y) 0;
+}
+
+.light {
+  background: var(--fire-paper);
+  color: var(--fire-ink);
+}
+
+.dark {
+  background: var(--fire-ink);
+  color: var(--fire-paper);
+}
+
+.violet {
+  background: var(--fire-violet);
+  color: #fff;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: var(--fire-max);
+  margin: 0 auto;
+  padding: 0 var(--fire-gutter);
+}
+
+/* ---------- Etiqueta chica sobre los titulos ("01 / Nuestro ecosistema") ---------- */
+.eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fire-violet-text);
+}
+
+.dark .eyebrow {
+  color: var(--fire-lavender);
+}
+
+.violet .eyebrow {
+  color: #fff;
+}
+
+/* ---------- Titulares ---------- */
+.titulo {
+  font-weight: var(--weight-titulo);
+  font-style: italic;
+  font-size: clamp(44px, 7.5vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin: 18px 0 26px;
+}
+
+.titulo2 {
+  font-weight: var(--weight-titulo-2);
+  font-size: clamp(34px, 5vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 16px 0 22px;
+}
+
+.acento {
+  color: var(--fire-coral);
+}
+
+.bajada {
+  max-width: 640px;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.55;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px; /* objetivo tactil comodo en celular */
+  padding: 14px 22px;
+  border-radius: var(--fire-radius);
+  font-weight: var(--weight-boton);
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.boton:hover {
+  transform: translateY(-1px);
+}
+
+/* Principal: coral sobre cualquier fondo, texto violeta profundo (contraste AA) */
+.primario {
+  background: var(--fire-coral);
+  color: var(--fire-ink);
+}
+
+.primario:hover {
+  background: #FF8282;
+}
+
+/* Secundario: solo borde */
+.secundario {
+  background: transparent;
+  color: currentColor;
+  border-color: currentColor;
+}
+
+.secundario:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+/* Violeta: para fondos claros donde el coral ya se uso */
+.accion {
+  background: var(--fire-violet);
+  color: #fff;
+}
+
+.accion:hover {
+  background: #5A2EEF;
+}
+
+.flecha {
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+/* ---------- Llama decorativa ---------- */
+.llama {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
