@@ -189,7 +189,7 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
                   },
                   fields: [texto('nombre', 'Nombre'), { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo oficial (opcional)' }],
                 },
-                texto('nota', 'Nota al pie', HOME.plataformas.nota),
+                texto('nota', 'Nota al pie (opcional)', HOME.plataformas.nota, { description: 'Si queda vacía, no se muestra ninguna nota debajo de las plataformas.' }),
               ]),
             ],
           },

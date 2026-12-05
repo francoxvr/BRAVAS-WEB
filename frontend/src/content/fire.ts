@@ -223,7 +223,7 @@ export const HOME: FireHome = {
       { nombre: 'Televisión' },
       { nombre: 'Vía pública' },
     ],
-    nota: 'Las marcas mencionadas pertenecen a sus respectivos titulares.',
+    nota: '', // opcional: vacía no se muestra (pedido del equipo, 4/12/2026)
   },
   nosotros: {
     etiqueta: '06 / Nosotros',
