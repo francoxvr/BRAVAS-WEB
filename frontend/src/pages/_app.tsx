@@ -100,7 +100,7 @@ export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: Datos
         data-color="#fff"
         data-margen="30"
         data-nombre="BRAVAS"
-        data-saludo="Hola 👋 ¿Querés hacer crecer tu negocio? Contame qué necesitás y te ayudo."
+        data-saludo="Hola 👋 ¿Te ayudo con tu negocio?"
         data-saludo-demora="6"
         strategy="lazyOnload"
       />
