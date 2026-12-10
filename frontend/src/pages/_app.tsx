@@ -96,6 +96,12 @@ export default function MyApp({ Component, pageProps }: AppProps<{ sitio?: Datos
         src="https://bravas-crm.netlify.app/widget.js"
         data-clave="1a5238339d984f918e507a4aad3e729d"
         data-posicion="izquierda"
+        data-fondo="linear-gradient(135deg,#6A3DFF,#FF6B6B)"
+        data-color="#fff"
+        data-margen="30"
+        data-nombre="BRAVAS"
+        data-saludo="Hola 👋 ¿Querés hacer crecer tu negocio? Contame qué necesitás y te ayudo."
+        data-saludo-demora="6"
         strategy="lazyOnload"
       />
 
