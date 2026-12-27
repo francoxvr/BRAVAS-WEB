@@ -56,6 +56,28 @@ export interface FireHome {
     consentimiento: string;
     exito: string;
   };
+  // Bloques de la Home reorganizada (27/12/2026). Son campos nuevos: los anteriores se conservan.
+  especialidades: { etiqueta: string; titulo: string; acento: string; bajada: string; cta: Enlace };
+  clientes: { etiqueta: string; titulo: string; bajada: string; lista: Cliente[] };
+  resultados: { etiqueta: string; titulo: string; acento: string; bajada: string; items: Trabajo[]; aviso: string; cta: Enlace };
+  consultas: { etiqueta: string; titulo: string; acento: string; bajada: string };
+  fundadoras: { etiqueta: string; titulo: string; acento: string; bajada: string; cta: Enlace };
+  cierre: { etiqueta: string; titulo: string; acento: string; bajada: string; cta: Enlace };
+}
+
+export interface Cliente {
+  nombre: string;
+  logo?: string | null; // logo oficial subido al panel (opcional: sin logo se muestra el nombre)
+  enlace: string; // opcional
+}
+
+/** Un trabajo o producto de Bravas. "en-desarrollo" se muestra distinto de lo que ya está disponible. */
+export interface Trabajo {
+  titulo: string;
+  descripcion: string;
+  estado: string; // 'disponible' | 'en-desarrollo'
+  imagen?: string | null;
+  enlace: string;
 }
 
 /** Datos de contacto: salen de las secciones "Contacto" y "Footer" que ya existen en el panel. */
@@ -248,6 +270,79 @@ export const HOME: FireHome = {
     ),
     consentimiento: 'Acepto que Bravas use estos datos solo para responder mi consulta, según la política de privacidad.',
     exito: '¡Gracias! Recibimos tu consulta y te vamos a escribir pronto.',
+  },
+
+  /* ---------- Bloques de la Home reorganizada (27/12/2026) ---------- */
+  especialidades: {
+    etiqueta: 'Lo que hacemos',
+    titulo: 'Una agencia.',
+    acento: 'Cuatro especialidades conectadas.',
+    bajada: 'Publicidad, estrategia, tecnología y datos trabajando juntos para que cada acción empuje el mismo objetivo: que tu negocio crezca.',
+    cta: { texto: 'Ver todos los servicios', enlace: '/servicios' },
+  },
+  clientes: {
+    etiqueta: 'Clientes',
+    titulo: 'Marcas que confían en Bravas.',
+    bajada: '',
+    lista: ['VCA Repuestos', 'AuRoom', 'Alianzas Únicas', 'NECY Mayorista', 'El Club del Viaje', 'JyG Apart', 'CEMIC'].map((nombre) => ({ nombre, logo: null, enlace: '' })),
+  },
+  resultados: {
+    etiqueta: 'Trabajo real',
+    titulo: 'De la estrategia',
+    acento: 'a los resultados.',
+    bajada: 'Esto es lo que hacemos todos los días en Bravas. Para cuidar la información de nuestros clientes, las vistas son ilustrativas.',
+    items: [
+      {
+        titulo: 'Dashboards y reportes',
+        descripcion: 'Paneles a medida que reúnen inversión, consultas y ventas en un solo lugar.',
+        estado: 'disponible',
+        imagen: null,
+        enlace: '',
+      },
+      {
+        titulo: 'Publicidad digital y medios tradicionales',
+        descripcion: 'Campañas en Meta, Google, TikTok y Mercado Ads, y planificación en radio, televisión y vía pública.',
+        estado: 'disponible',
+        imagen: null,
+        enlace: '',
+      },
+      {
+        titulo: 'Desarrollo web',
+        descripcion: 'Sitios rápidos y administrables, preparados para medir cada consulta. Como esta web.',
+        estado: 'disponible',
+        imagen: null,
+        enlace: '',
+      },
+      {
+        titulo: 'IA, CRM y automatizaciones',
+        descripcion: 'Un CRM con chat web, WhatsApp y automatizaciones que ya usamos en Bravas. Lo estamos preparando para nuestros clientes, junto con asistentes con inteligencia artificial.',
+        estado: 'en-desarrollo',
+        imagen: null,
+        enlace: '',
+      },
+    ],
+    aviso: 'Vista ilustrativa: demostración sin datos reales de clientes.',
+    cta: { texto: 'Hablemos de tu proyecto', enlace: '/contacto' },
+  },
+  consultas: {
+    etiqueta: 'Nuestro diferencial',
+    titulo: 'No alcanza con generar consultas.',
+    acento: 'Hay que convertirlas en ventas.',
+    bajada: 'Acompañamos el recorrido completo, desde el primer anuncio hasta la venta, para detectar dónde se pierden oportunidades.',
+  },
+  fundadoras: {
+    etiqueta: 'Nosotros',
+    titulo: 'Las personas',
+    acento: 'detrás de Bravas.',
+    bajada: 'Bravas nació de la experiencia de sus fundadoras en planificación estratégica, medios digitales y publicidad tradicional. Cada estrategia parte de tu negocio, no de una fórmula.',
+    cta: { texto: 'Conocé al equipo', enlace: '/nosotros' },
+  },
+  cierre: {
+    etiqueta: 'Empecemos',
+    titulo: '¿Hacemos crecer',
+    acento: 'tu negocio?',
+    bajada: 'Contanos qué necesitás y te respondemos dentro de las 24 horas hábiles.',
+    cta: { texto: 'Contanos sobre tu negocio', enlace: '/contacto' },
   },
 };
 

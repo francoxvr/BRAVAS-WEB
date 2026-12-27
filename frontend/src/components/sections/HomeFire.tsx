@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linkedin } from 'lucide-react';
 import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
-import FormularioContacto from '@/components/fire/FormularioContacto';
 import WhatsappIcon from '@/components/ui/WhatsappIcon';
 import { enlaceWhatsapp } from '@/components/layout/Footer';
 import type { DatosHome } from '@/lib/fireData';
 import styles from './HomeFire.module.css';
 
 // Home BRAVAS FIRE 2027. Todo el texto viene del panel (FIRE · Home), con el de fábrica como respaldo.
-// Alterna fondos oscuros y claros como pide el manual: oscuro · violeta · claro · oscuro · claro ·
-// oscuro · claro · oscuro · violeta.
+// Reorganizada el 27/12/2026 para no repetir las páginas internas: Metodología y Plataformas quedan
+// en /servicios y el formulario completo en /contacto. Alterna fondos como pide el manual:
+// oscuro · claro · violeta · oscuro · claro · oscuro · violeta.
 
 /** Hace aparecer suavemente los elementos con data-revelar al entrar en pantalla. */
 export function useRevelar() {
@@ -39,11 +38,11 @@ export function useRevelar() {
 
 export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
   const raiz = useRevelar();
-  const { hero, areas, diferencial, metodologia, tecnologia, plataformas, nosotros } = home;
+  const { hero, areas, especialidades, clientes, resultados, consultas, diferencial, fundadoras, cierre } = home;
 
   return (
     <div ref={raiz} className={styles.raiz}>
-      {/* 1 · Portada */}
+      {/* 1 · Portada (único H1 de la página) */}
       <section className={styles.hero} aria-labelledby="hero-titulo">
         <Llama className={styles.heroLlama} />
         <div className={styles.heroContenido}>
@@ -65,23 +64,72 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
         </div>
       </section>
 
-      <p className={styles.franja}>{home.franja}</p>
+      {/* 2 · Cuatro especialidades: las mismas áreas de Servicios, en versión corta */}
+      <AreasNegocio
+        etiqueta={especialidades.etiqueta}
+        titulo={especialidades.titulo}
+        acento={especialidades.acento}
+        bajada={especialidades.bajada}
+        items={areas.items}
+        cta={especialidades.cta}
+        compacto
+      />
 
-      {/* 2 · Áreas de negocio */}
-      <AreasNegocio {...areas} />
+      {/* 3 · Marcas que confían en Bravas */}
+      <Clientes {...clientes} />
 
-      {/* 3 · Diferencial */}
-      <Seccion fondo="dark" id="diferencial" aria-labelledby="dif-titulo">
-        <div className={styles.encabezado} data-revelar>
-          <Etiqueta>{diferencial.etiqueta}</Etiqueta>
-          <Titulo id="dif-titulo">
-            {diferencial.titulo}
-            <br />
-            <Acento>{diferencial.acento}</Acento>
-          </Titulo>
-          <Bajada>{diferencial.bajada}</Bajada>
+      {/* 4 · De la estrategia a los resultados */}
+      <Seccion fondo="dark" id="resultados" aria-labelledby="res-titulo">
+        <div className={styles.tecnologia}>
+          <div data-revelar>
+            <Etiqueta>{resultados.etiqueta}</Etiqueta>
+            <Titulo id="res-titulo">
+              {resultados.titulo} <Acento>{resultados.acento}</Acento>
+            </Titulo>
+            <Bajada>{resultados.bajada}</Bajada>
+            <ul className={styles.trabajos}>
+              {resultados.items.map((t) => (
+                <li key={t.titulo} className={styles.trabajo}>
+                  {t.imagen && (
+                    // eslint-disable-next-line @next/next/no-img-element -- imagen subida al panel
+                    <img src={t.imagen} alt="" loading="lazy" decoding="async" className={styles.trabajoImagen} />
+                  )}
+                  <span className={t.estado === 'en-desarrollo' ? styles.estadoEnCurso : styles.estadoDisponible}>
+                    {t.estado === 'en-desarrollo' ? 'En desarrollo' : 'Disponible'}
+                  </span>
+                  <h3 className={styles.trabajoTitulo}>
+                    {t.enlace ? (
+                      <a href={t.enlace} onClick={() => medir('cta_trabajo', { trabajo: t.titulo })}>
+                        {t.titulo}
+                      </a>
+                    ) : (
+                      t.titulo
+                    )}
+                  </h3>
+                  {t.descripcion && <p className={styles.trabajoTexto}>{t.descripcion}</p>}
+                </li>
+              ))}
+            </ul>
+            <Boton href={resultados.cta.enlace} evento="cta_resultados">
+              {resultados.cta.texto}
+            </Boton>
+          </div>
+          <PanelDemostracion aviso={resultados.aviso} />
         </div>
-        <ol className={styles.recorrido} aria-label="Recorrido comercial">
+      </Seccion>
+
+      {/* 5 · No alcanza con generar consultas */}
+      <Seccion id="diferencial" aria-labelledby="dif-titulo">
+        <div className={styles.encabezado} data-revelar>
+          <Etiqueta>{consultas.etiqueta}</Etiqueta>
+          <Titulo id="dif-titulo">
+            {consultas.titulo}
+            <br />
+            <Acento>{consultas.acento}</Acento>
+          </Titulo>
+          <Bajada>{consultas.bajada}</Bajada>
+        </div>
+        <ol className={`${styles.recorrido} ${styles.recorridoClaro}`} aria-label="Recorrido comercial">
           {diferencial.pasos.map((paso, i) => (
             <li key={paso.titulo} className={styles.recorridoPaso} data-revelar style={{ transitionDelay: `${i * 70}ms` }}>
               <span className={styles.recorridoNumero}>{String(i + 1).padStart(2, '0')}</span>
@@ -90,53 +138,19 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
             </li>
           ))}
         </ol>
-        <ul className={styles.puntos} data-revelar>
-          {diferencial.puntos.map((p) => (
-            <li key={p.texto}>{p.texto}</li>
-          ))}
-        </ul>
       </Seccion>
 
-      {/* 4 · Metodología */}
-      <Metodologia {...metodologia} />
-
-      {/* 5 · Tecnología y datos */}
-      <Seccion fondo="dark" id="tecnologia" aria-labelledby="tec-titulo">
-        <div className={styles.tecnologia}>
-          <div data-revelar>
-            <Etiqueta>{tecnologia.etiqueta}</Etiqueta>
-            <Titulo id="tec-titulo">{tecnologia.titulo}</Titulo>
-            <Bajada>{tecnologia.bajada}</Bajada>
-            <ul className={styles.herramientas}>
-              {tecnologia.items.map((item) => (
-                <li key={item.titulo}>
-                  <strong>{item.titulo}</strong>
-                  <span>{item.descripcion}</span>
-                </li>
-              ))}
-            </ul>
-            <Boton href={tecnologia.cta.enlace} evento="cta_tecnologia">
-              {tecnologia.cta.texto}
-            </Boton>
-          </div>
-          <PanelDemostracion aviso={tecnologia.aviso} />
-        </div>
-      </Seccion>
-
-      {/* 6 · Plataformas */}
-      <Plataformas {...plataformas} />
-
-      {/* 7 · Nosotros */}
+      {/* 6 · Nosotros: presentación breve de las fundadoras */}
       <Seccion fondo="dark" id="nosotros" aria-labelledby="nos-titulo" className={styles.nosotrosSeccion}>
         <Llama className={styles.nosotrosLlama} />
         <div className={styles.encabezado} data-revelar>
-          <Etiqueta>{nosotros.etiqueta}</Etiqueta>
+          <Etiqueta>{fundadoras.etiqueta}</Etiqueta>
           <Titulo id="nos-titulo">
-            {nosotros.titulo} <Acento>{nosotros.acento}</Acento>
+            {fundadoras.titulo} <Acento>{fundadoras.acento}</Acento>
           </Titulo>
-          <Bajada>{nosotros.bajada}</Bajada>
+          <Bajada>{fundadoras.bajada}</Bajada>
         </div>
-        <ul className={styles.equipo}>
+        <ul className={`${styles.equipo} ${styles.equipoBreve}`}>
           {equipo.map((persona) => (
             <li key={persona.nombre} className={styles.persona} data-revelar>
               {persona.foto ? (
@@ -150,54 +164,86 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
               <div>
                 <h3 className={styles.personaNombre}>{persona.nombre}</h3>
                 <p className={styles.personaRol}>{persona.rol}</p>
-                {persona.descripcion && <p className={styles.personaTexto}>{persona.descripcion}</p>}
-                {persona.linkedin && (
-                  <a href={persona.linkedin} target="_blank" rel="noopener noreferrer" className={styles.personaLinkedin}>
-                    <Linkedin size={16} aria-hidden="true" /> LinkedIn <span className="sr-only">de {persona.nombre}</span>
-                  </a>
-                )}
               </div>
             </li>
           ))}
         </ul>
-        <Boton href={nosotros.cta.enlace} variante="secundario" evento="cta_nosotros">
-          {nosotros.cta.texto}
+        <Boton href={fundadoras.cta.enlace} variante="secundario" evento="cta_nosotros">
+          {fundadoras.cta.texto}
         </Boton>
       </Seccion>
 
-      {/* 8 · Contacto */}
+      {/* 7 · Contacto: llamado final. El formulario completo está en /contacto */}
       <Seccion fondo="violet" id="contacto" aria-labelledby="contacto-titulo">
-        <div className={styles.contacto}>
-          <div data-revelar>
-            <Etiqueta>{home.contacto.etiqueta}</Etiqueta>
-            <Titulo id="contacto-titulo">{home.contacto.titulo}</Titulo>
-            <Bajada>{home.contacto.bajada}</Bajada>
-            <div className={styles.otrosCanales}>
-              <a
-                href={enlaceWhatsapp(contacto.whatsapp, sitio.whatsappMensaje)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.canalWhatsapp}
-                onClick={() => medir('whatsapp_click', { ubicacion: 'home_contacto' })}
-              >
-                <WhatsappIcon size={20} /> Escribinos por WhatsApp
-              </a>
-              <a href={`mailto:${contacto.email}`} className={styles.canalMail} onClick={() => medir('email_click', { ubicacion: 'home_contacto' })}>
-                {contacto.email}
-              </a>
-            </div>
+        <div className={styles.cierre} data-revelar>
+          <Etiqueta>{cierre.etiqueta}</Etiqueta>
+          <Titulo id="contacto-titulo">
+            {/* Sin coral: sobre el violeta no tiene contraste suficiente */}
+            {cierre.titulo} {cierre.acento}
+          </Titulo>
+          <Bajada>{cierre.bajada}</Bajada>
+          <div className={styles.cierreAcciones}>
+            <Boton href={cierre.cta.enlace} evento="cta_contacto">
+              {cierre.cta.texto}
+            </Boton>
+            <a
+              href={enlaceWhatsapp(contacto.whatsapp, sitio.whatsappMensaje)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.canalWhatsapp}
+              onClick={() => medir('whatsapp_click', { ubicacion: 'home_contacto' })}
+            >
+              <WhatsappIcon size={20} /> Escribinos por WhatsApp
+            </a>
           </div>
-          <div data-revelar>
-            <FormularioContacto
-              servicios={home.contacto.servicios}
-              objetivos={home.contacto.objetivos}
-              consentimiento={home.contacto.consentimiento}
-              exito={home.contacto.exito}
-            />
-          </div>
+          <a href={`mailto:${contacto.email}`} className={styles.canalMail} onClick={() => medir('email_click', { ubicacion: 'home_contacto' })}>
+            {contacto.email}
+          </a>
         </div>
       </Seccion>
     </div>
+  );
+}
+
+/** Carrusel de marcas clientes. Sin logo se muestra el nombre. Se detiene al pasar el mouse y
+ *  con "reducir movimiento" queda quieto. La segunda copia de la lista solo sirve para que el
+ *  desplazamiento sea continuo: los lectores de pantalla la ignoran. */
+export function Clientes({ etiqueta, titulo, bajada, lista }: DatosHome['home']['clientes']) {
+  if (!lista.length) return null;
+  const marcas = (copia: boolean) =>
+    lista.map((c) => {
+      const contenido = c.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- logo oficial subido al panel
+        <img src={c.logo} alt={copia ? '' : c.nombre} loading="lazy" decoding="async" />
+      ) : (
+        <span>{c.nombre}</span>
+      );
+      return (
+        <li key={c.nombre}>
+          {c.enlace ? (
+            <a href={c.enlace} target="_blank" rel="noopener noreferrer" tabIndex={copia ? -1 : undefined} onClick={() => medir('cliente_click', { cliente: c.nombre })}>
+              {contenido}
+            </a>
+          ) : (
+            contenido
+          )}
+        </li>
+      );
+    });
+  return (
+    <Seccion fondo="violet" id="clientes" aria-labelledby="cli-titulo" className={styles.clientesSeccion}>
+      <div className={styles.encabezadoCentrado} data-revelar>
+        <Etiqueta>{etiqueta}</Etiqueta>
+        <Titulo id="cli-titulo">{titulo}</Titulo>
+        {bajada && <Bajada>{bajada}</Bajada>}
+      </div>
+      <div className={styles.carrusel} data-revelar>
+        <ul className={styles.carruselPista}>{marcas(false)}</ul>
+        <ul className={`${styles.carruselPista} ${styles.carruselCopia}`} aria-hidden="true">
+          {marcas(true)}
+        </ul>
+      </div>
+    </Seccion>
   );
 }
 
@@ -249,12 +295,29 @@ export function Metodologia({ etiqueta, titulo, bajada, etapas, oscuro = false }
 }
 
 /** Las cuatro áreas de negocio (BRAVAS MEDIA / STRATEGY / TECH / DATA). */
-export function AreasNegocio({ etiqueta, titulo, bajada, items, nivel = 2 }: DatosHome['home']['areas'] & { nivel?: 1 | 2 }) {
+export function AreasNegocio({
+  etiqueta,
+  titulo,
+  acento,
+  bajada,
+  items,
+  nivel = 2,
+  compacto = false,
+  cta,
+}: DatosHome['home']['areas'] & { acento?: string; nivel?: 1 | 2; compacto?: boolean; cta?: { texto: string; enlace: string } }) {
   return (
     <Seccion id="servicios" aria-labelledby="areas-titulo">
       <div className={styles.encabezado} data-revelar>
         <Etiqueta>{etiqueta}</Etiqueta>
-        <Titulo id="areas-titulo">{titulo}</Titulo>
+        <Titulo id="areas-titulo">
+          {titulo}
+          {acento && (
+            <>
+              {' '}
+              <Acento>{acento}</Acento>
+            </>
+          )}
+        </Titulo>
         <Bajada>{bajada}</Bajada>
       </div>
       <div className={styles.areas}>
@@ -263,14 +326,14 @@ export function AreasNegocio({ etiqueta, titulo, bajada, items, nivel = 2 }: Dat
             <span className={styles.areaCodigo}>{area.codigo}</span>
             {nivel === 1 ? <h2 className={styles.areaNombre}>{area.nombre}</h2> : <h3 className={styles.areaNombre}>{area.nombre}</h3>}
             <p className={styles.areaDescripcion}>{area.descripcion}</p>
-            {area.servicios.length > 0 && (
+            {!compacto && area.servicios.length > 0 && (
               <ul className={styles.areaServicios}>
                 {area.servicios.map((s) => (
                   <li key={s.texto}>{s.texto}</li>
                 ))}
               </ul>
             )}
-            {area.cta.texto && area.cta.enlace && (
+            {!compacto && area.cta.texto && area.cta.enlace && (
               <a href={area.cta.enlace} className={styles.areaEnlace} onClick={() => medir('cta_area', { area: area.codigo })}>
                 {area.cta.texto} <span aria-hidden="true">↗</span>
               </a>
@@ -278,6 +341,13 @@ export function AreasNegocio({ etiqueta, titulo, bajada, items, nivel = 2 }: Dat
           </article>
         ))}
       </div>
+      {cta?.texto && cta.enlace && (
+        <div className={styles.acciones}>
+          <Boton href={cta.enlace} variante="accion" evento="cta_servicios">
+            {cta.texto}
+          </Boton>
+        </div>
+      )}
     </Seccion>
   );
 }

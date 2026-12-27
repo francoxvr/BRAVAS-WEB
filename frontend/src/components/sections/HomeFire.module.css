@@ -878,3 +878,229 @@
     font-size: 16px;
   }
 }
+
+/* ---------- Home reorganizada (27/12/2026) ---------- */
+
+/* 3 · Clientes: carrusel continuo de marcas sobre la franja violeta */
+.encabezadoCentrado {
+  max-width: 720px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.carrusel {
+  display: flex;
+  overflow: hidden;
+  /* Los costados se desvanecen para que las marcas entren y salgan suave */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.carruselPista {
+  list-style: none;
+  display: flex;
+  flex-shrink: 0;
+  gap: clamp(12px, 2vw, 24px);
+  padding-right: clamp(12px, 2vw, 24px);
+  animation: desplazarMarcas 38s linear infinite;
+}
+
+.carrusel:hover .carruselPista,
+.carrusel:focus-within .carruselPista {
+  animation-play-state: paused;
+}
+
+.carruselPista li {
+  flex-shrink: 0;
+}
+
+.carruselPista li > a,
+.carruselPista li > span,
+.carruselPista li > img {
+  display: flex;
+}
+
+.carruselPista span,
+.carruselPista img {
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(168px, 18vw, 220px);
+  height: clamp(84px, 8vw, 104px);
+  padding: 18px 26px;
+  background: #fff;
+  border-radius: 22px;
+  color: var(--fire-ink);
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  object-fit: contain;
+}
+
+.carruselPista a:focus-visible span,
+.carruselPista a:focus-visible img {
+  outline: 3px solid var(--fire-coral);
+  outline-offset: 3px;
+}
+
+@keyframes desplazarMarcas {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Sin movimiento: las marcas quedan quietas, en varias filas y sin la copia */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .carruselPista {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    padding-right: 0;
+    animation: none;
+  }
+
+  .carruselCopia {
+    display: none;
+  }
+}
+
+/* 4 · De la estrategia a los resultados */
+.trabajos {
+  list-style: none;
+  margin: 28px 0 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 28px;
+}
+
+.trabajo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fire-line-light);
+}
+
+.trabajoImagen {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.estadoDisponible,
+.estadoEnCurso {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.estadoDisponible {
+  color: var(--fire-lavender);
+}
+
+.estadoEnCurso {
+  color: var(--fire-coral);
+  border-style: dashed;
+}
+
+.trabajoTitulo {
+  font-size: 17px;
+  font-weight: var(--weight-boton);
+  line-height: 1.25;
+}
+
+.trabajoTitulo a {
+  border-bottom: 1px solid currentColor;
+}
+
+.trabajoTexto {
+  font-size: 14px;
+  color: rgba(248, 244, 237, 0.72);
+}
+
+/* 5 · Recorrido sobre fondo claro */
+.recorridoClaro .recorridoPaso {
+  border-top-color: var(--fire-violet);
+}
+
+.recorridoClaro .recorridoPaso:last-child {
+  border-top-color: var(--fire-coral);
+}
+
+.recorridoClaro .recorridoPaso:not(:last-child)::after {
+  background: var(--fire-paper);
+}
+
+.recorridoClaro .recorridoNumero {
+  color: var(--fire-violet-text);
+}
+
+.recorridoClaro .recorridoTexto {
+  color: var(--text-secondary);
+}
+
+/* 6 · Nosotros breve: solo foto, nombre y rol */
+.equipoBreve .persona {
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+}
+
+.equipoBreve .foto,
+.equipoBreve .fotoVacia {
+  width: 120px;
+}
+
+/* 7 · Llamado final */
+.cierre {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cierreAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 36px 0 22px;
+}
+
+@media (max-width: 720px) {
+  .trabajos {
+    grid-template-columns: 1fr;
+  }
+
+  .equipoBreve .persona {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .equipoBreve .foto,
+  .equipoBreve .fotoVacia {
+    width: 96px;
+  }
+
+  .cierreAcciones {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .cierreAcciones > * {
+    justify-content: center;
+  }
+}

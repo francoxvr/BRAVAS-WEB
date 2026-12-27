@@ -230,5 +230,18 @@ export async function datosHome(): Promise<DatosHome> {
   const completo = completar(HOME, home);
   // El logo de cada plataforma viene como objeto de "media": nos quedamos con la URL
   completo.plataformas.lista = completo.plataformas.lista.map((p: any) => ({ nombre: p.nombre, logo: url(p.logo) }));
+  // Lo mismo con los logos de los clientes y las imágenes de los trabajos
+  completo.clientes.lista = completo.clientes.lista
+    .filter((c: any) => limpio(c?.nombre))
+    .map((c: any) => ({ nombre: limpio(c.nombre)!, logo: url(c.logo), enlace: limpio(c.enlace) ?? '' }));
+  completo.resultados.items = completo.resultados.items
+    .filter((t: any) => limpio(t?.titulo))
+    .map((t: any) => ({
+      titulo: limpio(t.titulo)!,
+      descripcion: limpio(t.descripcion) ?? '',
+      estado: t.estado === 'en-desarrollo' ? 'en-desarrollo' : 'disponible',
+      imagen: url(t.imagen),
+      enlace: limpio(t.enlace) ?? '',
+    }));
   return serializable({ ...layout, home: completo, equipo: armarEquipo(nosotros) });
 }

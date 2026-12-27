@@ -84,6 +84,8 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
     fields: [
       {
         type: 'tabs',
+        // Las pestañas siguen el orden de la Home reorganizada (27/12/2026). Mover campos entre
+        // pestañas no cambia la base de datos: las pestañas sin nombre son solo visuales.
         tabs: [
           {
             label: 'SEO',
@@ -107,16 +109,24 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
                 enlace('ctaPrincipal', 'Botón principal', HOME.hero.ctaPrincipal),
                 enlace('ctaSecundario', 'Botón secundario', HOME.hero.ctaSecundario),
               ]),
-              texto('franja', 'Franja violeta', HOME.franja),
             ],
           },
           {
-            label: '2 · Áreas',
+            label: '2 · Especialidades',
+            description:
+              'En la Home se ven las 4 áreas en tarjetas cortas (nombre y descripción). La lista completa de servicios de cada área se ve en la página Servicios.',
             fields: [
-              grupo('areas', 'Áreas de negocio', [
-                texto('etiqueta', 'Etiqueta', HOME.areas.etiqueta),
-                texto('titulo', 'Título', HOME.areas.titulo),
-                parrafo('bajada', 'Texto', HOME.areas.bajada),
+              grupo('especialidades', 'Encabezado en la Home', [
+                texto('etiqueta', 'Etiqueta', HOME.especialidades.etiqueta),
+                texto('titulo', 'Título', HOME.especialidades.titulo),
+                texto('acento', 'Segunda parte del título (en coral)', HOME.especialidades.acento),
+                parrafo('bajada', 'Texto', HOME.especialidades.bajada),
+                enlace('cta', 'Botón', HOME.especialidades.cta),
+              ]),
+              grupo('areas', 'Áreas de negocio (Home y página Servicios)', [
+                texto('etiqueta', 'Etiqueta (página Servicios)', HOME.areas.etiqueta),
+                texto('titulo', 'Título (página Servicios)', HOME.areas.titulo),
+                parrafo('bajada', 'Texto (página Servicios)', HOME.areas.bajada),
                 {
                   name: 'items',
                   type: 'array',
@@ -126,28 +136,136 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
                     texto('codigo', 'Nombre del área (ej. BRAVAS MEDIA)'),
                     texto('nombre', 'Título'),
                     parrafo('descripcion', 'Descripción'),
-                    listaTextos('servicios', 'Servicios', []),
-                    enlace('cta', 'Botón', { texto: '', enlace: '' }),
+                    listaTextos('servicios', 'Servicios (página Servicios)', []),
+                    enlace('cta', 'Botón (página Servicios)', { texto: '', enlace: '' }),
                   ],
                 },
               ]),
             ],
           },
           {
-            label: '3 · Diferencial',
+            label: '3 · Clientes',
             fields: [
-              grupo('diferencial', 'Diferencial', [
-                texto('etiqueta', 'Etiqueta', HOME.diferencial.etiqueta),
-                texto('titulo', 'Título', HOME.diferencial.titulo),
-                texto('acento', 'Segunda línea (en coral)', HOME.diferencial.acento),
-                parrafo('bajada', 'Texto', HOME.diferencial.bajada),
-                listaPasos('pasos', 'Recorrido (de la publicidad a la venta)', HOME.diferencial.pasos),
-                listaTextos('puntos', 'Lo que destacamos', HOME.diferencial.puntos),
+              grupo('clientes', 'Marcas que confían en Bravas', [
+                texto('etiqueta', 'Etiqueta', HOME.clientes.etiqueta),
+                texto('titulo', 'Título', HOME.clientes.titulo),
+                parrafo('bajada', 'Texto (opcional)', HOME.clientes.bajada),
+                {
+                  name: 'lista',
+                  type: 'array',
+                  label: 'Marcas',
+                  defaultValue: HOME.clientes.lista.map(({ nombre }) => ({ nombre })),
+                  admin: {
+                    description:
+                      'Solo marcas que aceptaron aparecer. Subí el logo oficial (PNG con fondo transparente o SVG); si no hay logo, se muestra el nombre.',
+                  },
+                  fields: [
+                    texto('nombre', 'Nombre de la marca'),
+                    { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo oficial (opcional)' },
+                    texto('enlace', 'Sitio web (opcional)', undefined, { description: 'Dirección completa, por ejemplo https://…' }),
+                  ],
+                },
               ]),
             ],
           },
           {
-            label: '4 · Metodología',
+            label: '4 · Resultados',
+            fields: [
+              grupo('resultados', 'De la estrategia a los resultados', [
+                texto('etiqueta', 'Etiqueta', HOME.resultados.etiqueta),
+                texto('titulo', 'Título', HOME.resultados.titulo),
+                texto('acento', 'Segunda parte del título (en coral)', HOME.resultados.acento),
+                parrafo('bajada', 'Texto', HOME.resultados.bajada),
+                {
+                  name: 'items',
+                  type: 'array',
+                  label: 'Trabajos y productos',
+                  defaultValue: HOME.resultados.items.map(({ titulo, descripcion, estado }) => ({ titulo, descripcion, estado })),
+                  admin: {
+                    description:
+                      'No cargues métricas, nombres de clientes ni capturas con datos privados sin autorización escrita del cliente. Marcá "En desarrollo" lo que todavía no está disponible.',
+                  },
+                  fields: [
+                    texto('titulo', 'Título'),
+                    parrafo('descripcion', 'Descripción'),
+                    {
+                      name: 'estado',
+                      type: 'select',
+                      label: 'Estado',
+                      defaultValue: 'disponible',
+                      options: [
+                        { label: 'Disponible', value: 'disponible' },
+                        { label: 'En desarrollo', value: 'en-desarrollo' },
+                      ],
+                    },
+                    { name: 'imagen', type: 'upload', relationTo: 'media', label: 'Imagen o captura (opcional)' },
+                    texto('enlace', 'Enlace (opcional)'),
+                  ],
+                },
+                texto('aviso', 'Aviso del panel de ejemplo', HOME.resultados.aviso, {
+                  description: 'El panel de ejemplo no muestra datos reales: este aviso tiene que quedar visible.',
+                }),
+                enlace('cta', 'Botón', HOME.resultados.cta),
+              ]),
+            ],
+          },
+          {
+            label: '5 · Diferencial',
+            description: 'En la Home se ve el encabezado corto y el recorrido (de la publicidad a la venta).',
+            fields: [
+              grupo('consultas', 'No alcanza con generar consultas', [
+                texto('etiqueta', 'Etiqueta', HOME.consultas.etiqueta),
+                texto('titulo', 'Título', HOME.consultas.titulo),
+                texto('acento', 'Segunda línea (en coral)', HOME.consultas.acento),
+                parrafo('bajada', 'Texto', HOME.consultas.bajada),
+              ]),
+              grupo('diferencial', 'Recorrido', [
+                listaPasos('pasos', 'Recorrido (de la publicidad a la venta)', HOME.diferencial.pasos),
+                texto('etiqueta', 'Etiqueta (versión anterior, no se muestra)', HOME.diferencial.etiqueta),
+                texto('titulo', 'Título (versión anterior, no se muestra)', HOME.diferencial.titulo),
+                texto('acento', 'Segunda línea (versión anterior, no se muestra)', HOME.diferencial.acento),
+                parrafo('bajada', 'Texto (versión anterior, no se muestra)', HOME.diferencial.bajada),
+                listaTextos('puntos', 'Lo que destacamos (versión anterior, no se muestra)', HOME.diferencial.puntos),
+              ]),
+            ],
+          },
+          {
+            label: '6 · Nosotros',
+            description: 'Las personas del equipo (nombre, rol, foto) se editan en la sección "Nosotros" del panel.',
+            fields: [
+              grupo('fundadoras', 'Nosotros (presentación breve)', [
+                texto('etiqueta', 'Etiqueta', HOME.fundadoras.etiqueta),
+                texto('titulo', 'Título', HOME.fundadoras.titulo),
+                texto('acento', 'Final del título (en coral)', HOME.fundadoras.acento),
+                parrafo('bajada', 'Texto', HOME.fundadoras.bajada),
+                enlace('cta', 'Botón', HOME.fundadoras.cta),
+              ]),
+            ],
+          },
+          {
+            label: '7 · Contacto',
+            fields: [
+              grupo('cierre', 'Llamado final de la Home', [
+                texto('etiqueta', 'Etiqueta', HOME.cierre.etiqueta),
+                texto('titulo', 'Título', HOME.cierre.titulo),
+                texto('acento', 'Final del título', HOME.cierre.acento),
+                parrafo('bajada', 'Texto', HOME.cierre.bajada),
+                enlace('cta', 'Botón', HOME.cierre.cta),
+              ]),
+              grupo('contacto', 'Formulario de la página Contacto', [
+                listaTextos('servicios', 'Opciones de "Servicio de interés"', HOME.contacto.servicios),
+                listaTextos('objetivos', 'Opciones de "Objetivo comercial"', HOME.contacto.objetivos),
+                parrafo('consentimiento', 'Texto de la casilla de privacidad', HOME.contacto.consentimiento),
+                texto('exito', 'Mensaje al enviar', HOME.contacto.exito),
+                texto('etiqueta', 'Etiqueta (versión anterior, no se muestra)', HOME.contacto.etiqueta),
+                texto('titulo', 'Título (versión anterior, no se muestra)', HOME.contacto.titulo),
+                parrafo('bajada', 'Texto (versión anterior, no se muestra)', HOME.contacto.bajada),
+              ]),
+            ],
+          },
+          {
+            label: 'Página Servicios',
+            description: 'Estos bloques se ven en la página Servicios (ya no en la Home).',
             fields: [
               grupo('metodologia', 'Metodología', [
                 texto('etiqueta', 'Etiqueta', HOME.metodologia.etiqueta),
@@ -155,26 +273,6 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
                 parrafo('bajada', 'Texto', HOME.metodologia.bajada),
                 listaPasos('etapas', 'Etapas', HOME.metodologia.etapas),
               ]),
-            ],
-          },
-          {
-            label: '5 · Tecnología',
-            fields: [
-              grupo('tecnologia', 'Tecnología y datos', [
-                texto('etiqueta', 'Etiqueta', HOME.tecnologia.etiqueta),
-                texto('titulo', 'Título', HOME.tecnologia.titulo),
-                parrafo('bajada', 'Texto', HOME.tecnologia.bajada),
-                listaPasos('items', 'Herramientas', HOME.tecnologia.items),
-                texto('aviso', 'Aviso de la demostración', HOME.tecnologia.aviso, {
-                  description: 'El panel de ejemplo no muestra datos reales: este aviso tiene que quedar visible.',
-                }),
-                enlace('cta', 'Botón', HOME.tecnologia.cta),
-              ]),
-            ],
-          },
-          {
-            label: '6 · Plataformas',
-            fields: [
               grupo('plataformas', 'Plataformas y medios', [
                 texto('etiqueta', 'Etiqueta', HOME.plataformas.etiqueta),
                 texto('titulo', 'Título', HOME.plataformas.titulo),
@@ -194,29 +292,24 @@ export function crearGlobalesFire({ publicRead, loggedInOnly }: { publicRead: ()
             ],
           },
           {
-            label: '7 · Nosotros',
+            label: 'Versión anterior',
+            description: 'Textos de la Home anterior. Se conservan por seguridad, pero hoy no se muestran en la web.',
             fields: [
+              texto('franja', 'Franja violeta', HOME.franja),
+              grupo('tecnologia', 'Tecnología y datos', [
+                texto('etiqueta', 'Etiqueta', HOME.tecnologia.etiqueta),
+                texto('titulo', 'Título', HOME.tecnologia.titulo),
+                parrafo('bajada', 'Texto', HOME.tecnologia.bajada),
+                listaPasos('items', 'Herramientas', HOME.tecnologia.items),
+                texto('aviso', 'Aviso de la demostración', HOME.tecnologia.aviso),
+                enlace('cta', 'Botón', HOME.tecnologia.cta),
+              ]),
               grupo('nosotros', 'Nosotros', [
                 texto('etiqueta', 'Etiqueta', HOME.nosotros.etiqueta),
                 texto('titulo', 'Título', HOME.nosotros.titulo),
                 texto('acento', 'Final del título (en coral)', HOME.nosotros.acento),
                 parrafo('bajada', 'Texto', HOME.nosotros.bajada),
                 enlace('cta', 'Botón', HOME.nosotros.cta),
-              ]),
-            ],
-            description: 'Las personas del equipo (nombre, rol, foto) se editan en la sección "Nosotros" del panel.',
-          },
-          {
-            label: '8 · Contacto',
-            fields: [
-              grupo('contacto', 'Contacto', [
-                texto('etiqueta', 'Etiqueta', HOME.contacto.etiqueta),
-                texto('titulo', 'Título', HOME.contacto.titulo),
-                parrafo('bajada', 'Texto', HOME.contacto.bajada),
-                listaTextos('servicios', 'Opciones de "Servicio de interés"', HOME.contacto.servicios),
-                listaTextos('objetivos', 'Opciones de "Objetivo comercial"', HOME.contacto.objetivos),
-                parrafo('consentimiento', 'Texto de la casilla de privacidad', HOME.contacto.consentimiento),
-                texto('exito', 'Mensaje al enviar', HOME.contacto.exito),
               ]),
             ],
           },
