@@ -1,6 +1,6 @@
 {
   "short_name": "BRAVAS WEB",
-  "name": "Bravas · Estrategia que vende",
+  "name": "BRAVAS",
   "icons": [
     { "src": "/assets/icons/pwa/logo192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/assets/icons/pwa/logo512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
