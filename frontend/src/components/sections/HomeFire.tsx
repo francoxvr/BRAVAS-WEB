@@ -282,8 +282,62 @@ export function AreasNegocio({ etiqueta, titulo, bajada, items, nivel = 2 }: Dat
   );
 }
 
-/** Plataformas y medios con los que trabaja Bravas. */
+/** Logos oficiales incluidos en la web (si no se subió otro desde el panel). Se usan tal cual, sin modificar. */
+const LOGOS: Record<string, string> = {
+  'meta ads': '/assets/plataformas/meta-ads.svg',
+  'google ads': '/assets/plataformas/google-ads.svg',
+  'tiktok ads': '/assets/plataformas/tiktok-ads.svg',
+  'mercado ads': '/assets/plataformas/mercado-ads.png',
+  dv360: '/assets/plataformas/dv360.svg',
+};
+
+/** Medios tradicionales: ícono de línea y aclaración opcional debajo del nombre. */
+function medioDe(nombre: string): { icono: 'web' | 'radio' | 'tv' | 'via'; aclaracion?: string } {
+  const n = nombre.toLowerCase();
+  if (n.includes('radio')) return { icono: 'radio' };
+  if (n.includes('televis')) return { icono: 'tv' };
+  if (n.includes('vía pública') || n.includes('via publica')) return { icono: 'via', aclaracion: 'DOOH' };
+  return { icono: 'web' };
+}
+
+function IconoMedio({ tipo }: { tipo: 'web' | 'radio' | 'tv' | 'via' }) {
+  const comun = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" {...comun}>
+      {tipo === 'web' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+        </>
+      )}
+      {tipo === 'radio' && (
+        <>
+          <rect x="3" y="8" width="18" height="12" rx="2" />
+          <circle cx="8" cy="14" r="2.5" />
+          <path d="M13 12h5M13 16h5M7 8l9-4" />
+        </>
+      )}
+      {tipo === 'tv' && (
+        <>
+          <rect x="3" y="7" width="18" height="12" rx="2" />
+          <path d="M8 3l4 4 4-4M9 22h6" />
+        </>
+      )}
+      {tipo === 'via' && (
+        <>
+          <rect x="3" y="4" width="18" height="10" rx="1.5" />
+          <path d="M12 14v7M8 21h8M7 4V2M17 4V2" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Plataformas y medios con los que trabaja Bravas: arriba las digitales con su logo, abajo los medios. */
 export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome['home']['plataformas']) {
+  const logoDe = (p: { nombre: string; logo?: string | null }) => p.logo || LOGOS[p.nombre.trim().toLowerCase()] || null;
+  const digitales = lista.filter((p) => logoDe(p));
+  const medios = lista.filter((p) => !logoDe(p));
   return (
     <Seccion id="plataformas" aria-labelledby="plat-titulo">
       <div className={styles.encabezado} data-revelar>
@@ -291,18 +345,43 @@ export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome
         <Titulo id="plat-titulo">{titulo}</Titulo>
         <Bajada>{bajada}</Bajada>
       </div>
-      <ul className={styles.plataformas} data-revelar>
-        {lista.map((p) => (
-          <li key={p.nombre}>
-            {p.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- logo subido al panel
-              <img src={p.logo} alt={p.nombre} loading="lazy" decoding="async" />
-            ) : (
-              <span>{p.nombre}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {digitales.length > 0 && (
+        <div className={styles.orbita} data-revelar>
+          <svg className={styles.orbitaLinea} viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="plat-orbita" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#7722A9" />
+                <stop offset=".53" stopColor="#F04B86" />
+                <stop offset="1" stopColor="#FF9160" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="500" cy="100" rx="490" ry="78" fill="none" stroke="url(#plat-orbita)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <ul className={styles.plataformasLogos}>
+            {digitales.map((p) => (
+              <li key={p.nombre}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, tal cual */}
+                <img src={logoDe(p)!} alt="" loading="lazy" decoding="async" />
+                <span>{p.nombre}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {medios.length > 0 && (
+        <ul className={styles.medios} data-revelar>
+          {medios.map((p) => {
+            const m = medioDe(p.nombre);
+            return (
+              <li key={p.nombre}>
+                <IconoMedio tipo={m.icono} />
+                <span className={styles.medioNombre}>{p.nombre}</span>
+                {m.aclaracion && <span className={styles.medioAclaracion}>{m.aclaracion}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {nota && <p className={styles.nota}>{nota}</p>}
     </Seccion>
   );

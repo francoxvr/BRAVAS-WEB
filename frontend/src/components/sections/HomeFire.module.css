@@ -541,6 +541,118 @@
   object-fit: contain;
 }
 
+/* Plataformas digitales: tarjetas con logo oficial dentro de una órbita con el degradé de la llama */
+.orbita {
+  position: relative;
+  padding: 28px 0;
+}
+
+.orbitaLinea {
+  position: absolute;
+  inset: 0 -2%;
+  width: 104%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.plataformasLogos {
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  padding: 0 clamp(0px, 4vw, 56px);
+}
+
+.plataformasLogos li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 132px;
+  padding: 20px 12px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 14px 32px rgba(26, 13, 43, 0.08), 0 2px 6px rgba(26, 13, 43, 0.05);
+  text-align: center;
+}
+
+.plataformasLogos img {
+  height: 52px;
+  max-width: 92px;
+  width: auto;
+  object-fit: contain;
+}
+
+.plataformasLogos span {
+  font-size: 17px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.01em;
+}
+
+/* Medios tradicionales: ícono de línea violeta y nombre, separados por líneas finas */
+.medios {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: clamp(24px, 3vw, 32px);
+  border-top: 1px solid var(--fire-line-dark);
+}
+
+.medios li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: center;
+  color: var(--fire-violet);
+}
+
+.medios li + li {
+  border-left: 1px solid var(--fire-line-dark);
+}
+
+.medioNombre {
+  color: var(--fire-ink);
+  font-size: 18px;
+  font-weight: var(--weight-titulo-2);
+  letter-spacing: -0.01em;
+}
+
+.medioAclaracion {
+  margin-top: -6px;
+  color: var(--fire-ink);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 900px) {
+  .orbitaLinea {
+    display: none;
+  }
+
+  .orbita {
+    padding: 0;
+  }
+
+  .plataformasLogos {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    padding: 0;
+  }
+
+  .medios {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 20px;
+  }
+
+  .medios li + li {
+    border-left: 0;
+  }
+}
+
 .nota {
   margin-top: 18px;
   font-size: 12px;
