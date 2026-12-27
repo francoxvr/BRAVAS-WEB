@@ -74,9 +74,11 @@ export function Seccion({
   );
 }
 
-/** Etiqueta chica arriba de los titulos, por ejemplo "01 / Nuestro ecosistema". */
+/** Etiqueta chica arriba de los titulos, por ejemplo "Nuestro ecosistema".
+ *  Si viene numerada desde el panel ("01 / Nuestro ecosistema"), se muestra sin el número ni la barra (pedido 27/12/2026). */
 export function Etiqueta({ children }: { children: ReactNode }) {
-  return <span className={styles.eyebrow}>{children}</span>;
+  const texto = typeof children === 'string' ? children.replace(/^\s*\d+\s*\/\s*/, '') : children;
+  return <span className={styles.eyebrow}>{texto}</span>;
 }
 
 /** Titular. nivel 1 = Inter Black Italic (el grande); nivel 2 = Inter ExtraBold. */

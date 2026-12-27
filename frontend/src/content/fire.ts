@@ -124,7 +124,7 @@ export const HOME: FireHome = {
   },
   franja: 'El fuego que nos mueve  /  Estrategia que vende',
   areas: {
-    etiqueta: '01 / Nuestro ecosistema',
+    etiqueta: 'Nuestro ecosistema',
     titulo: 'No hacemos marketing aislado.',
     bajada: 'Construimos estrategias que conectan cada etapa de tu negocio.',
     items: [
@@ -159,7 +159,7 @@ export const HOME: FireHome = {
     ],
   },
   diferencial: {
-    etiqueta: '02 / Nuestro diferencial',
+    etiqueta: 'Nuestro diferencial',
     titulo: 'Generar leads no alcanza.',
     acento: 'Convertirlos importa.',
     bajada:
@@ -182,7 +182,7 @@ export const HOME: FireHome = {
     ),
   },
   metodologia: {
-    etiqueta: '03 / Cómo trabajamos',
+    etiqueta: 'Cómo trabajamos',
     titulo: 'El crecimiento no es casualidad.',
     bajada: 'Un proceso claro, con objetivos medibles en cada etapa.',
     etapas: [
@@ -194,7 +194,7 @@ export const HOME: FireHome = {
     ],
   },
   tecnologia: {
-    etiqueta: '04 / Tecnología y datos',
+    etiqueta: 'Tecnología y datos',
     titulo: 'Del dato a la decisión.',
     bajada: 'Conectamos herramientas, plataformas y procesos para que tengas una visión clara de tu negocio y puedas decidir mejor.',
     items: [
@@ -209,7 +209,7 @@ export const HOME: FireHome = {
     cta: { texto: 'Conocé las posibilidades', enlace: '#contacto' },
   },
   plataformas: {
-    etiqueta: '05 / Plataformas y medios',
+    etiqueta: 'Plataformas y medios',
     titulo: 'Estamos donde está tu público.',
     bajada: 'Planificamos y gestionamos campañas en las principales plataformas digitales y en medios tradicionales.',
     lista: [
@@ -226,7 +226,7 @@ export const HOME: FireHome = {
     nota: '', // opcional: vacía no se muestra (pedido del equipo, 4/12/2026)
   },
   nosotros: {
-    etiqueta: '06 / Nosotros',
+    etiqueta: 'Nosotros',
     titulo: 'El fuego que',
     acento: 'nos mueve.',
     bajada:
@@ -234,7 +234,7 @@ export const HOME: FireHome = {
     cta: { texto: 'Conocé al equipo', enlace: '/nosotros' },
   },
   contacto: {
-    etiqueta: '07 / Empecemos',
+    etiqueta: 'Empecemos',
     titulo: 'Construyamos tu próxima estrategia.',
     bajada: 'Contanos qué necesita tu negocio y te respondemos dentro de las 24 horas hábiles.',
     servicios: lista('Publicidad digital o tradicional', 'Estrategia y consultoría', 'Tecnología, CRM o automatización', 'Analítica y dashboards', 'Todavía no lo sé'),
