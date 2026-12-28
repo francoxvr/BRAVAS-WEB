@@ -902,7 +902,7 @@
   flex-shrink: 0;
   gap: clamp(12px, 2vw, 24px);
   padding-right: clamp(12px, 2vw, 24px);
-  animation: desplazarMarcas 38s linear infinite;
+  animation: desplazarMarcas 48s linear infinite;
 }
 
 .carrusel:hover .carruselPista,
@@ -941,6 +941,14 @@
 .carruselPista a:focus-visible img {
   outline: 3px solid var(--fire-coral);
   outline-offset: 3px;
+}
+
+/* Los logos ya vienen emparejados en un lienzo 2:1 con su propio margen blanco */
+.carruselPista img {
+  width: auto;
+  min-width: 0;
+  aspect-ratio: 2 / 1;
+  padding: 6px;
 }
 
 @keyframes desplazarMarcas {

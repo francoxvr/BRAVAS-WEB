@@ -208,13 +208,34 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
 /** Carrusel de marcas clientes. Sin logo se muestra el nombre. Se detiene al pasar el mouse y
  *  con "reducir movimiento" queda quieto. La segunda copia de la lista solo sirve para que el
  *  desplazamiento sea continuo: los lectores de pantalla la ignoran. */
+/** Logos de clientes incluidos en la web (emparejados: fondo blanco y mismo peso visual).
+ *  Se reconocen por una palabra del nombre; un logo subido al panel tiene prioridad. */
+const LOGOS_CLIENTES: [string, string][] = [
+  ['vca', 'vca-repuestos'],
+  ['alianzas', 'alianzas-unicas'],
+  ['cemic', 'cemic'],
+  ['club del viaje', 'el-club-del-viaje'],
+  ['necy', 'necy'],
+  ['risco', 'construcciones-risco'],
+  ['jyg', 'jyg-apart'],
+  ['abrete', 'abrete-corazon'],
+  ['auroom', 'espacio-auroom'],
+];
+
+function logoCliente(nombre: string): string | null {
+  const n = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const par = LOGOS_CLIENTES.find(([clave]) => n.includes(clave));
+  return par ? `/assets/clientes/${par[1]}.webp` : null;
+}
+
 export function Clientes({ etiqueta, titulo, bajada, lista }: DatosHome['home']['clientes']) {
   if (!lista.length) return null;
   const marcas = (copia: boolean) =>
     lista.map((c) => {
-      const contenido = c.logo ? (
-        // eslint-disable-next-line @next/next/no-img-element -- logo oficial subido al panel
-        <img src={c.logo} alt={copia ? '' : c.nombre} loading="lazy" decoding="async" />
+      const logo = c.logo || logoCliente(c.nombre);
+      const contenido = logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- logo oficial del cliente
+        <img src={logo} alt={copia ? '' : c.nombre} width={200} height={100} loading="lazy" decoding="async" />
       ) : (
         <span>{c.nombre}</span>
       );

@@ -284,7 +284,18 @@ export const HOME: FireHome = {
     etiqueta: 'Clientes',
     titulo: 'Marcas que confían en Bravas.',
     bajada: '',
-    lista: ['VCA Repuestos', 'AuRoom', 'Alianzas Únicas', 'NECY Mayorista', 'El Club del Viaje', 'JyG Apart', 'CEMIC'].map((nombre) => ({ nombre, logo: null, enlace: '' })),
+    // Orden pensado para alternar colores en el carrusel (los logos están en public/assets/clientes)
+    lista: [
+      'VCA Repuestos',
+      'Alianzas Únicas',
+      'CEMIC',
+      'El Club del Viaje',
+      'NECY Mayorista',
+      'Construcciones Risco',
+      'JyG Apart',
+      'Ábrete Corazón',
+      'Espacio AuRoom',
+    ].map((nombre) => ({ nombre, logo: null, enlace: '' })),
   },
   resultados: {
     etiqueta: 'Trabajo real',
