@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Linkedin, Mail, MapPin } from 'lucide-react';
-import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
+import { Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
 import FormularioContacto from '@/components/fire/FormularioContacto';
 import WhatsappIcon from '@/components/ui/WhatsappIcon';
 import { enlaceWhatsapp } from '@/components/layout/Footer';
 import type { Cierre as DatosCierre, Portada as DatosPortada } from '@/content/fire';
 import type { DatosContactoPagina, DatosLegal, DatosNosotros, DatosServicios } from '@/lib/fireData';
-import { AreasNegocio, Metodologia, Plataformas, usePuedeMoverse, useRevelar } from './HomeFire';
+import { AreasNegocio, Metodologia, Plataformas, TituloQueSube, usePuedeMoverse, useRevelar } from './HomeFire';
 import home from './HomeFire.module.css';
 import styles from './PaginasFire.module.css';
 
@@ -23,7 +23,7 @@ export function Portada({ etiqueta, titulo, acento, bajada }: DatosPortada) {
       <div className={styles.portadaContenido}>
         <Etiqueta>{etiqueta}</Etiqueta>
         <h1 id="portada-titulo" className={styles.portadaTitulo}>
-          {titulo} <Acento>{acento}</Acento>
+          <TituloQueSube texto={titulo} acento={acento} />
         </h1>
         {bajada && <p className={styles.portadaBajada}>{bajada}</p>}
       </div>
@@ -233,6 +233,7 @@ export function PaginaNosotros({ pagina, quienes, mision, vision, equipoSubtitul
 
       <Seccion fondo="dark" id="mision" aria-label="Misión y visión">
         <div className={styles.misionVision}>
+          <span className={home.lineaVertical} data-revelar aria-hidden="true" />
           <div data-revelar>
             <Etiqueta>Misión</Etiqueta>
             <h2 className={styles.mvTitulo}>{mision.titulo}</h2>
@@ -255,7 +256,7 @@ export function PaginaNosotros({ pagina, quienes, mision, vision, equipoSubtitul
         <ul className={styles.equipo}>
           {equipo.map((persona) => (
             <li key={persona.nombre} className={styles.persona} data-revelar>
-              <div className={styles.personaFoto}>
+              <div className={`${styles.personaFoto} ${home.fotoDescubre}`}>
                 {persona.foto ? (
                   // eslint-disable-next-line @next/next/no-img-element -- foto subida al panel
                   <img src={persona.foto} alt={`${persona.nombre}, ${persona.rol}`} loading="lazy" decoding="async" />
@@ -282,9 +283,11 @@ export function PaginaNosotros({ pagina, quienes, mision, vision, equipoSubtitul
           <Titulo id="porque-titulo">{porque.titulo}</Titulo>
           {porque.subtitulo && <Bajada>{porque.subtitulo}</Bajada>}
         </div>
-        <ul className={home.puntos} data-revelar>
-          {porque.items.map((item) => (
-            <li key={item}>{item}</li>
+        <ul className={`${home.puntos} ${home.puntosTildes}`} data-revelar>
+          {porque.items.map((item, i) => (
+            <li key={item} style={{ ['--p' as string]: i }}>
+              {item}
+            </li>
           ))}
         </ul>
       </Seccion>

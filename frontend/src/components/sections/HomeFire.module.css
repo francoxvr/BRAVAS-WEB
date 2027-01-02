@@ -25,6 +25,144 @@
   transform: none;
 }
 
+/* ---------- Títulos de portada: palabras que suben y acento con brillo ---------- */
+.palabraSube {
+  display: inline-block;
+  animation: palabraSube 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.15s + var(--w) * 0.09s);
+}
+
+.palabraAcento {
+  color: var(--fire-coral);
+  /* el brillo: una franja clara que cruza el texto coral una vez, después de que entra */
+  background: linear-gradient(100deg, var(--fire-coral) 42%, #ffd9cc 50%, var(--fire-coral) 58%) 0% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.08em; /* que la itálica no se corte */
+  animation:
+    palabraSube 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    acentoBrillo 1.4s ease-in-out both;
+  animation-delay: calc(0.15s + var(--w) * 0.09s), calc(0.9s + var(--w) * 0.09s);
+}
+
+@keyframes palabraSube {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+
+/* Con el fondo 2,5 veces más ancho, 0% y 100% lo mantienen cubriendo todo el texto: la franja clara
+   arranca fuera por la derecha y sale por la izquierda */
+@keyframes acentoBrillo {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palabraSube,
+  .palabraAcento {
+    animation: none;
+  }
+}
+
+/* ---------- Nosotros: línea entre Misión y Visión, fotos que se descubren, tildes de a una ---------- */
+.raiz .lineaVertical[data-revelar] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: linear-gradient(var(--fire-violet), var(--fire-coral));
+  opacity: 1;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+}
+
+.raiz .lineaVertical[data-revelar].visible {
+  transform: scaleY(1);
+}
+
+.raiz [data-revelar] .fotoDescubre {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+}
+
+.raiz [data-revelar] .fotoDescubre img {
+  transform: scale(1.15);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+}
+
+.raiz [data-revelar].visible .fotoDescubre {
+  clip-path: inset(0);
+}
+
+.raiz [data-revelar].visible .fotoDescubre img {
+  transform: none;
+}
+
+.raiz .puntosTildes[data-revelar] li::before {
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition-delay: calc(0.4s + var(--p) * 0.18s);
+}
+
+.raiz .puntosTildes[data-revelar] li {
+  opacity: 0.35;
+  transition: opacity 0.45s ease;
+  transition-delay: calc(0.4s + var(--p) * 0.18s);
+}
+
+.raiz .puntosTildes[data-revelar].visible li {
+  opacity: 1;
+}
+
+.raiz .puntosTildes[data-revelar].visible li::before {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raiz .lineaVertical[data-revelar],
+  .raiz [data-revelar] .fotoDescubre img,
+  .raiz .puntosTildes[data-revelar] li::before {
+    transform: none;
+  }
+
+  .raiz [data-revelar] .fotoDescubre {
+    clip-path: none;
+  }
+
+  .raiz .puntosTildes[data-revelar] li {
+    opacity: 1;
+  }
+}
+
+:global(.no-js) .raiz .lineaVertical[data-revelar],
+:global(.no-js) .raiz [data-revelar] .fotoDescubre img,
+:global(.no-js) .raiz .puntosTildes[data-revelar] li::before {
+  transform: none;
+}
+
+:global(.no-js) .raiz [data-revelar] .fotoDescubre {
+  clip-path: none;
+}
+
+:global(.no-js) .raiz .puntosTildes[data-revelar] li {
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+  .raiz .lineaVertical[data-revelar] {
+    display: none;
+  }
+}
+
 /* ---------- Comunes ---------- */
 .encabezado {
   max-width: 820px;

@@ -46,6 +46,17 @@
   top: 50%;
   transform: translateY(-50%);
   opacity: 0.85;
+  animation: portadaRespira 9s ease-in-out infinite;
+}
+
+@keyframes portadaRespira {
+  0%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-52%) scale(1.03);
+  }
 }
 
 /* ---------- Comunes ---------- */
@@ -182,6 +193,40 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
+.pregunta summary {
+  transition: color 0.2s ease;
+}
+
+.pregunta summary:hover {
+  color: var(--fire-coral);
+}
+
+/* La respuesta se despliega suave (en navegadores que lo permiten, también la altura) */
+.pregunta {
+  interpolate-size: allow-keywords;
+}
+
+.pregunta::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
+}
+
+.pregunta[open]::details-content {
+  block-size: auto;
+}
+
+.pregunta[open] .respuesta {
+  animation: respuestaEntra 0.4s ease;
+}
+
+@keyframes respuestaEntra {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 .respuesta {
   padding: 0 0 22px;
   max-width: 640px;
@@ -216,6 +261,7 @@
 }
 
 .misionVision {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 64px;
@@ -419,5 +465,16 @@
 
   .legalIndice {
     position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portadaLlama,
+  .pregunta[open] .respuesta {
+    animation: none;
+  }
+
+  .pregunta::details-content {
+    transition: none;
   }
 }

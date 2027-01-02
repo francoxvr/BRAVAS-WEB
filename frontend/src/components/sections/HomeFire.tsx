@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
 import WhatsappIcon from '@/components/ui/WhatsappIcon';
 import { enlaceWhatsapp } from '@/components/layout/Footer';
@@ -34,6 +34,34 @@ export function useRevelar() {
     return () => observador.disconnect();
   }, []);
   return raiz;
+}
+
+/**
+ * Título de portada: las palabras suben de a una al cargar y la parte coral (acento) entra al final con un
+ * brillo que la recorre. Es solo CSS: sin JavaScript también se ve, y con "reducir movimiento" queda quieto.
+ */
+export function TituloQueSube({ texto, acento }: { texto: string; acento?: string }) {
+  const palabras = texto.split(/\s+/).filter(Boolean);
+  const acentos = (acento || '').split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {palabras.map((p, i) => (
+        <Fragment key={`t${i}`}>
+          <span className={styles.palabraSube} style={{ ['--w' as string]: i }}>
+            {p}
+          </span>{' '}
+        </Fragment>
+      ))}
+      {acentos.map((p, i) => (
+        <Fragment key={`a${i}`}>
+          {i > 0 && ' '}
+          <span className={`${styles.palabraSube} ${styles.palabraAcento}`} style={{ ['--w' as string]: palabras.length + i }}>
+            {p}
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 const PASO_MS = 1800; // lo que tarda la flecha en cruzar cada paso
@@ -133,7 +161,7 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
           <h1 id="hero-titulo" className={styles.heroTitulo}>
             <span className={styles.heroEtiqueta}>{hero.etiquetaSeo}</span>
             <span className={styles.heroGrande}>
-              {hero.titulo} <Acento>{hero.acento}</Acento>
+              <TituloQueSube texto={hero.titulo} acento={hero.acento} />
             </span>
           </h1>
           <p className={styles.heroBajada}>{hero.bajada}</p>
