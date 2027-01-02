@@ -345,24 +345,34 @@ export function Clientes({ etiqueta, titulo, bajada, lista }: DatosHome['home'][
 }
 
 /** Metodología: las etapas se iluminan a medida que se hace scroll. */
+const RONDA_MS = 2200; // cuánto queda destacada cada etapa
+
+/**
+ * Metodología (página Servicios): lista compacta en la que una etapa se destaca por vez y pasa a la siguiente,
+ * en ronda, mientras el bloque se ve en pantalla. Pasar el mouse por una etapa la destaca y pausa la ronda.
+ * Con "reducir movimiento" no hay ronda (se destaca solo al pasar el mouse); sin JavaScript, lista quieta.
+ */
 export function Metodologia({ etiqueta, titulo, bajada, etapas, oscuro = false }: DatosHome['home']['metodologia'] & { oscuro?: boolean }) {
   const [actual, setActual] = useState(0);
+  const [pausa, setPausa] = useState(false);
+  const [enPantalla, setEnPantalla] = useState(false);
+  const [moverse, setMoverse] = useState(false);
   const lista = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    const items = lista.current?.querySelectorAll<HTMLElement>('[data-etapa]');
-    if (!items?.length || !('IntersectionObserver' in window)) return;
-    const observador = new IntersectionObserver(
-      (entradas) => {
-        entradas.forEach((e) => {
-          if (e.isIntersecting) setActual(Number((e.target as HTMLElement).dataset.etapa));
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    items.forEach((el) => observador.observe(el));
+    const el = lista.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    setMoverse(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const observador = new IntersectionObserver(([e]) => setEnPantalla(e.isIntersecting), { threshold: 0.3 });
+    observador.observe(el);
     return () => observador.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!moverse || !enPantalla || pausa || !etapas.length) return;
+    const reloj = setInterval(() => setActual((a) => (a + 1) % etapas.length), RONDA_MS);
+    return () => clearInterval(reloj);
+  }, [moverse, enPantalla, pausa, etapas.length]);
 
   return (
     <Seccion fondo={oscuro ? 'dark' : 'light'} id="metodologia" aria-labelledby="met-titulo">
@@ -375,14 +385,18 @@ export function Metodologia({ etiqueta, titulo, bajada, etapas, oscuro = false }
             <span style={{ width: `${((actual + 1) / Math.max(etapas.length, 1)) * 100}%` }} />
           </div>
         </div>
-        <ol ref={lista} className={styles.etapas}>
+        <ol ref={lista} className={styles.etapas} onMouseLeave={() => setPausa(false)}>
           {etapas.map((etapa, i) => (
-            <li key={etapa.titulo} data-etapa={i} className={i <= actual ? styles.etapaActiva : undefined}>
-              <span className={styles.etapaNumero}>{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{etapa.titulo}</h3>
-                <p>{etapa.descripcion}</p>
-              </div>
+            <li
+              key={etapa.titulo}
+              className={i === actual ? styles.etapaActiva : undefined}
+              onMouseEnter={() => {
+                setActual(i);
+                setPausa(true);
+              }}
+            >
+              <h3>{etapa.titulo}</h3>
+              <p>{etapa.descripcion}</p>
             </li>
           ))}
         </ol>

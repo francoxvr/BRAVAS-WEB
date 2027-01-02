@@ -314,53 +314,43 @@
 
 .etapas {
   list-style: none;
-}
-
-.etapas li {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 20px;
-  padding: 34px 0;
-  border-bottom: 1px solid var(--fire-line-dark);
+  gap: 8px;
 }
 
-.etapas li:first-child {
-  border-top: 1px solid var(--fire-line-dark);
-}
-
-
-.etapaNumero {
-  font-size: 44px;
-  font-weight: var(--weight-titulo);
-  font-style: italic;
-  line-height: 1;
-  color: var(--text-muted);
-  transition: color 0.4s ease;
-}
-
-/* Las etapas ya recorridas se marcan en violeta (sobre claro el coral no tiene contraste suficiente) */
-.etapaActiva .etapaNumero {
-  color: var(--fire-violet);
+/* Etapas compactas: una se destaca por vez (fondo suave, borde a la izquierda, título en color) */
+.etapas li {
+  padding: 16px 20px;
+  border-left: 3px solid transparent;
+  border-radius: 0 4px 4px 0;
+  background: transparent;
+  transition: background-color 0.45s ease, border-color 0.45s ease;
 }
 
 .etapas h3 {
-  font-size: 26px;
+  font-size: 21px;
   font-weight: var(--weight-titulo-2);
   letter-spacing: -0.02em;
+  transition: color 0.45s ease;
 }
 
 .etapas p {
-  margin-top: 6px;
+  margin-top: 4px;
+  font-size: 15px;
   color: var(--text-secondary);
 }
 
-/* Variante sobre fondo oscuro (página Servicios) */
-.metodologiaOscura .progreso,
-.metodologiaOscura .etapas li,
-.metodologiaOscura .etapas li:first-child {
-  border-color: var(--fire-line-light);
+/* Sobre claro el coral no tiene contraste suficiente: se destaca en violeta */
+.etapas .etapaActiva {
+  background: rgba(106, 61, 255, 0.07);
+  border-left-color: var(--fire-violet);
 }
 
+.etapas .etapaActiva h3 {
+  color: var(--fire-violet-text);
+}
+
+/* Variante sobre fondo oscuro (página Servicios) */
 .metodologiaOscura .progreso {
   background: var(--fire-line-light);
 }
@@ -369,11 +359,12 @@
   color: rgba(248, 244, 237, 0.75);
 }
 
-.metodologiaOscura .etapaNumero {
-  color: rgba(248, 244, 237, 0.55);
+.metodologiaOscura .etapas .etapaActiva {
+  background: rgba(106, 61, 255, 0.22);
+  border-left-color: var(--fire-coral);
 }
 
-.metodologiaOscura .etapaActiva .etapaNumero {
+.metodologiaOscura .etapas .etapaActiva h3 {
   color: var(--fire-coral);
 }
 
@@ -920,12 +911,7 @@
   }
 
   .etapas li {
-    grid-template-columns: 52px 1fr;
-    padding: 26px 0;
-  }
-
-  .etapaNumero {
-    font-size: 34px;
+    padding: 14px 16px;
   }
 
   .herramientas {
