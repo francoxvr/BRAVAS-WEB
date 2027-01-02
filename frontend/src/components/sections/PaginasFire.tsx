@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Linkedin, Mail, MapPin } from 'lucide-react';
 import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
 import FormularioContacto from '@/components/fire/FormularioContacto';
@@ -6,7 +6,7 @@ import WhatsappIcon from '@/components/ui/WhatsappIcon';
 import { enlaceWhatsapp } from '@/components/layout/Footer';
 import type { Cierre as DatosCierre, Portada as DatosPortada } from '@/content/fire';
 import type { DatosContactoPagina, DatosLegal, DatosNosotros, DatosServicios } from '@/lib/fireData';
-import { AreasNegocio, Metodologia, Plataformas, useRevelar } from './HomeFire';
+import { AreasNegocio, Metodologia, Plataformas, usePuedeMoverse, useRevelar } from './HomeFire';
 import home from './HomeFire.module.css';
 import styles from './PaginasFire.module.css';
 
@@ -68,20 +68,6 @@ function Parrafos({ texto, className }: { texto: string; className?: string }) {
 /* ---------- Servicios ---------- */
 
 const PALABRA_MS = 1800; // cuánto queda encendida cada palabra clave del título
-
-/** Se mueve solo si el usuario no pidió menos movimiento; en el servidor se asume quieto. */
-const MENOS_MOVIMIENTO = '(prefers-reduced-motion: reduce)';
-function usePuedeMoverse() {
-  return useSyncExternalStore(
-    (avisar) => {
-      const consulta = window.matchMedia(MENOS_MOVIMIENTO);
-      consulta.addEventListener('change', avisar);
-      return () => consulta.removeEventListener('change', avisar);
-    },
-    () => !window.matchMedia(MENOS_MOVIMIENTO).matches,
-    () => false,
-  );
-}
 
 /** true mientras el elemento está en pantalla (con `unaVez`, queda en true después de verse). */
 function useEnPantalla<T extends HTMLElement>(umbral = 0.35, unaVez = false) {

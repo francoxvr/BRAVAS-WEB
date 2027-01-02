@@ -206,6 +206,135 @@
   color: var(--fire-ink);
 }
 
+/* Áreas animadas: las líneas reales se ocultan y se dibujan unas propias desde el centro de la cruz */
+.areasAnimada {
+  position: relative;
+  border-top-color: transparent;
+}
+
+.areasAnimada .area {
+  position: relative;
+  isolation: isolate;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.areasAnimada::before,
+.areaLineas::before,
+.areaLineasDerecha::after {
+  content: '';
+  position: absolute;
+  background: var(--fire-line-dark);
+  pointer-events: none;
+}
+
+/* Línea de arriba de la grilla: crece desde el medio */
+.areasAnimada::before {
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* Cada área tiene su línea de abajo (y la de la derecha, su línea izquierda) en su misma celda */
+.areaLineas {
+  position: absolute;
+  inset: 0;
+  grid-row: var(--fila) / span 1;
+  grid-column: var(--col) / span 1;
+  pointer-events: none;
+}
+
+.areaLineas::before {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transform-origin: right;
+}
+
+.areaLineasDerecha::before {
+  transform-origin: left;
+}
+
+.areaLineasDerecha::after {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  transform-origin: bottom;
+}
+
+.areaLineasAbajo.areaLineasDerecha::after {
+  transform-origin: top;
+}
+
+.areasEsperando::before,
+.areasEsperando .areaLineas::before {
+  transform: scaleX(0);
+}
+
+.areasEsperando .areaLineasDerecha::after {
+  transform: scaleY(0);
+}
+
+.areasEsperando .areaServicios li {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.areasDibujada .areaLineas::before,
+.areasDibujada .areaLineasDerecha::after {
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.1s;
+}
+
+.areasDibujada::before {
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.35s;
+}
+
+/* Las áreas entran en orden (1 → 2 → 3 → 4) y después sus puntitos de a uno */
+.areasAnimada .area[data-revelar] {
+  transition:
+    opacity 0.7s ease calc(0.4s + var(--i) * 0.18s),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.4s + var(--i) * 0.18s);
+}
+
+.areasDibujada .areaServicios li {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition-delay: calc(0.9s + var(--i) * 0.18s + var(--j) * 0.06s);
+}
+
+/* Ronda: un área por vez se tiñe de violeta suave */
+.areaFondo {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: -24px;
+  right: 0;
+  z-index: -1;
+  background: rgba(106, 61, 255, 0.07);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.area:nth-child(even) .areaFondo {
+  left: 1px;
+  right: -24px;
+}
+
+.area[data-activa] .areaFondo {
+  opacity: 1;
+}
+
+.area .areaNombre {
+  transition: color 0.6s ease;
+}
+
+.area[data-activa] .areaNombre {
+  color: var(--fire-violet-text);
+}
+
 /* ---------- 3 · Diferencial ---------- */
 .recorrido {
   list-style: none;
@@ -891,6 +1020,27 @@
 
   .areaServicios {
     grid-template-columns: 1fr;
+  }
+
+  /* En una columna: cada línea de abajo crece de izquierda a derecha y no hay línea vertical */
+  .areaLineas {
+    grid-row: var(--n) / span 1;
+    grid-column: 1 / span 1;
+  }
+
+  .areaLineas::before,
+  .areaLineasDerecha::before {
+    transform-origin: left;
+  }
+
+  .areaLineasDerecha::after {
+    display: none;
+  }
+
+  .areaFondo,
+  .area:nth-child(even) .areaFondo {
+    left: -16px;
+    right: -16px;
   }
 
   .recorrido {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
 import WhatsappIcon from '@/components/ui/WhatsappIcon';
 import { enlaceWhatsapp } from '@/components/layout/Footer';
@@ -406,6 +406,28 @@ export function Metodologia({ etiqueta, titulo, bajada, etapas, oscuro = false }
 }
 
 /** Las cuatro áreas de negocio (BRAVAS MEDIA / STRATEGY / TECH / DATA). */
+const AREAS_ENTRADA_MS = 2600; // lo que tarda la entrada (cruz + áreas + puntitos) antes de arrancar la ronda
+const AREAS_RONDA_MS = 2200; // cuánto queda destacada cada área
+
+/** Se mueve solo si el usuario no pidió menos movimiento; en el servidor se asume quieto. */
+const MENOS_MOVIMIENTO = '(prefers-reduced-motion: reduce)';
+export function usePuedeMoverse() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const consulta = window.matchMedia(MENOS_MOVIMIENTO);
+      consulta.addEventListener('change', avisar);
+      return () => consulta.removeEventListener('change', avisar);
+    },
+    () => !window.matchMedia(MENOS_MOVIMIENTO).matches,
+    () => false,
+  );
+}
+
+/**
+ * Áreas de negocio (home y Servicios). Al aparecer, las líneas de la grilla se dibujan desde el centro de la cruz,
+ * las áreas entran en orden y sus puntitos de a uno. Después un área por vez se destaca, en ronda, mientras el bloque
+ * está en pantalla; pasar el mouse por un área la deja destacada. Sin JavaScript o con "reducir movimiento", quieto.
+ */
 export function AreasNegocio({
   etiqueta,
   titulo,
@@ -416,6 +438,49 @@ export function AreasNegocio({
   compacto = false,
   cta,
 }: DatosHome['home']['areas'] & { acento?: string; nivel?: 1 | 2; compacto?: boolean; cta?: { texto: string; enlace: string } }) {
+  const moverse = usePuedeMoverse();
+  const grilla = useRef<HTMLDivElement>(null);
+  const [enPantalla, setEnPantalla] = useState(false);
+  const [visto, setVisto] = useState(false);
+  const [listo, setListo] = useState(false);
+  const [actual, setActual] = useState(-1);
+  const [pausa, setPausa] = useState(false);
+
+  useEffect(() => {
+    const el = grilla.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const observador = new IntersectionObserver(
+      ([e]) => {
+        setEnPantalla(e.isIntersecting);
+        if (e.isIntersecting) setVisto(true);
+      },
+      { threshold: 0.25 },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  // Termina la entrada y recién ahí arranca la ronda
+  useEffect(() => {
+    if (!moverse || !visto) return;
+    const espera = setTimeout(() => setListo(true), AREAS_ENTRADA_MS);
+    return () => clearTimeout(espera);
+  }, [moverse, visto]);
+
+  useEffect(() => {
+    if (!listo || !enPantalla || pausa || !items.length) return;
+    const avanzar = () => setActual((a) => (a + 1) % items.length);
+    const primera = setTimeout(avanzar, 0);
+    const reloj = setInterval(avanzar, AREAS_RONDA_MS);
+    return () => {
+      clearTimeout(primera);
+      clearInterval(reloj);
+    };
+  }, [listo, enPantalla, pausa, items.length]);
+
+  // La clase de estado va en la grilla (no en las áreas, que usan data-revelar)
+  const estado = !moverse ? '' : visto ? `${styles.areasAnimada} ${styles.areasDibujada}` : `${styles.areasAnimada} ${styles.areasEsperando}`;
+
   return (
     <Seccion id="servicios" aria-labelledby="areas-titulo">
       <div className={styles.encabezado} data-revelar>
@@ -431,16 +496,30 @@ export function AreasNegocio({
         </Titulo>
         <Bajada>{bajada}</Bajada>
       </div>
-      <div className={styles.areas}>
-        {items.map((area) => (
-          <article key={area.codigo + area.nombre} className={styles.area} data-revelar>
+      <div ref={grilla} className={`${styles.areas} ${estado}`} onMouseLeave={() => setPausa(false)}>
+        {items.map((area, i) => (
+          <article
+            key={area.codigo + area.nombre}
+            className={styles.area}
+            data-revelar
+            data-activa={listo && i === actual ? '' : undefined}
+            style={{ ['--i' as string]: i }}
+            onMouseEnter={() => {
+              if (!listo) return;
+              setActual(i);
+              setPausa(true);
+            }}
+          >
+            <span className={styles.areaFondo} aria-hidden="true" />
             <span className={styles.areaCodigo}>{area.codigo}</span>
             {nivel === 1 ? <h2 className={styles.areaNombre}>{area.nombre}</h2> : <h3 className={styles.areaNombre}>{area.nombre}</h3>}
             <p className={styles.areaDescripcion}>{area.descripcion}</p>
             {!compacto && area.servicios.length > 0 && (
               <ul className={styles.areaServicios}>
-                {area.servicios.map((s) => (
-                  <li key={s.texto}>{s.texto}</li>
+                {area.servicios.map((s, j) => (
+                  <li key={s.texto} style={{ ['--j' as string]: j }}>
+                    {s.texto}
+                  </li>
                 ))}
               </ul>
             )}
@@ -451,6 +530,16 @@ export function AreasNegocio({
             )}
           </article>
         ))}
+        {/* Líneas de la grilla que se dibujan desde el centro de la cruz (solo con movimiento) */}
+        {moverse &&
+          items.map((area, i) => (
+            <span
+              key={`linea-${area.codigo}${area.nombre}`}
+              aria-hidden="true"
+              className={`${styles.areaLineas} ${i % 2 ? styles.areaLineasDerecha : ''} ${i >= 2 ? styles.areaLineasAbajo : ''}`}
+              style={{ ['--fila' as string]: Math.floor(i / 2) + 1, ['--col' as string]: (i % 2) + 1, ['--n' as string]: i + 1 }}
+            />
+          ))}
       </div>
       {cta?.texto && cta.enlace && (
         <div className={styles.acciones}>
