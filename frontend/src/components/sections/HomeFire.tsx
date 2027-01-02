@@ -36,6 +36,70 @@ export function useRevelar() {
   return raiz;
 }
 
+const PASO_MS = 1100; // lo que tarda en cargarse cada barra
+const PAUSA_FINAL_MS = 2600; // cuánto queda completo antes de volver a empezar
+
+/**
+ * Recorrido comercial animado: la barra de cada paso se carga de izquierda a derecha, el paso activo se
+ * ilumina en coral y la flecha empuja hacia el siguiente; al llegar al final queda completo un momento y
+ * vuelve a empezar. Solo anima mientras se ve en pantalla. Sin JavaScript o con "reducir movimiento",
+ * se ve quieto y completo, como antes.
+ */
+function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: string }[] }) {
+  const lista = useRef<HTMLOListElement>(null);
+  const [animar, setAnimar] = useState(false);
+  const [activo, setActivo] = useState(-1);
+
+  useEffect(() => {
+    const ol = lista.current;
+    if (!ol || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setAnimar(true);
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    let paso = -1;
+    const avanzar = () => {
+      paso = paso >= pasos.length ? 0 : paso + 1;
+      setActivo(paso);
+      reloj = setTimeout(avanzar, paso === pasos.length ? PAUSA_FINAL_MS : paso === 0 ? PASO_MS + 150 : PASO_MS);
+    };
+    const observador = new IntersectionObserver(
+      ([e]) => {
+        clearTimeout(reloj);
+        if (e.isIntersecting) reloj = setTimeout(avanzar, paso < 0 ? 500 : PASO_MS);
+      },
+      { threshold: 0.35 },
+    );
+    observador.observe(ol);
+    return () => {
+      clearTimeout(reloj);
+      observador.disconnect();
+    };
+  }, [pasos.length]);
+
+  // La aparición al hacer scroll va en un envoltorio: React reescribe las clases de la lista y de cada paso
+  // a cada avance, y se llevaría la clase "visible" que agrega useRevelar.
+  return (
+    <div data-revelar>
+      <ol
+        ref={lista}
+        className={`${styles.recorrido} ${styles.recorridoClaro} ${animar ? styles.recorridoAnimado : ''}`}
+        aria-label="Recorrido comercial"
+      >
+        {pasos.map((paso, i) => (
+          <li
+            key={paso.titulo}
+            className={`${styles.recorridoPaso} ${i < activo ? styles.pasoLleno : ''} ${i === activo ? styles.pasoActivo : ''}`}
+          >
+            <span className={styles.recorridoNumero}>{String(i + 1).padStart(2, '0')}</span>
+            <strong>{paso.titulo}</strong>
+            <span className={styles.recorridoTexto}>{paso.descripcion}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
   const raiz = useRevelar();
   const { hero, areas, especialidades, clientes, resultados, consultas, diferencial, fundadoras, cierre } = home;
@@ -129,15 +193,7 @@ export default function HomeFire({ home, equipo, contacto, sitio }: DatosHome) {
           </Titulo>
           <Bajada>{consultas.bajada}</Bajada>
         </div>
-        <ol className={`${styles.recorrido} ${styles.recorridoClaro}`} aria-label="Recorrido comercial">
-          {diferencial.pasos.map((paso, i) => (
-            <li key={paso.titulo} className={styles.recorridoPaso} data-revelar style={{ transitionDelay: `${i * 70}ms` }}>
-              <span className={styles.recorridoNumero}>{String(i + 1).padStart(2, '0')}</span>
-              <strong>{paso.titulo}</strong>
-              <span className={styles.recorridoTexto}>{paso.descripcion}</span>
-            </li>
-          ))}
-        </ol>
+        <RecorridoAnimado pasos={diferencial.pasos} />
       </Seccion>
 
       {/* 6 · Nosotros: presentación breve de las fundadoras */}
