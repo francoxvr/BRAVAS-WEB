@@ -64,9 +64,63 @@
 }
 
 .destacado {
+  position: relative;
   padding: 36px;
-  border-left: 4px solid var(--fire-coral);
   background: #EFE8DC;
+}
+
+/* Borde coral de la tarjeta: es un elemento propio para poder dibujarlo de arriba hacia abajo */
+.destacadoBorde {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--fire-coral);
+  transform-origin: top;
+}
+
+/* Con movimiento: arranca oculto y, al entrar en pantalla, baja el borde y entra el texto de a uno */
+.tarjetaEsperando .destacadoBorde {
+  transform: scaleY(0);
+}
+
+.tarjetaEsperando .destacadoTitulo,
+.tarjetaEsperando .destacadoBajada,
+.tarjetaEsperando .destacadoTexto {
+  opacity: 0;
+  transform: translateX(-14px);
+}
+
+.tarjetaDibujada .destacadoBorde {
+  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.25s;
+}
+
+.tarjetaDibujada .destacadoTitulo,
+.tarjetaDibujada .destacadoBajada,
+.tarjetaDibujada .destacadoTexto {
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tarjetaDibujada .destacadoTitulo {
+  transition-delay: 0.75s;
+}
+
+.tarjetaDibujada .destacadoBajada {
+  transition-delay: 0.95s;
+}
+
+.tarjetaDibujada .destacadoTexto {
+  transition-delay: 1.15s;
+}
+
+/* Palabras clave del título de la intro: se encienden en coral de a una */
+.palabra {
+  transition: color 0.6s ease;
+}
+
+.palabraEncendida {
+  color: var(--fire-coral);
 }
 
 .destacadoTitulo {

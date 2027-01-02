@@ -1,3 +1,4 @@
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Linkedin, Mail, MapPin } from 'lucide-react';
 import { Acento, Bajada, Boton, Etiqueta, Llama, Seccion, Titulo, medir } from '@/components/fire';
 import FormularioContacto from '@/components/fire/FormularioContacto';
@@ -66,6 +67,107 @@ function Parrafos({ texto, className }: { texto: string; className?: string }) {
 
 /* ---------- Servicios ---------- */
 
+const PALABRA_MS = 1800; // cuánto queda encendida cada palabra clave del título
+
+/** Se mueve solo si el usuario no pidió menos movimiento; en el servidor se asume quieto. */
+const MENOS_MOVIMIENTO = '(prefers-reduced-motion: reduce)';
+function usePuedeMoverse() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const consulta = window.matchMedia(MENOS_MOVIMIENTO);
+      consulta.addEventListener('change', avisar);
+      return () => consulta.removeEventListener('change', avisar);
+    },
+    () => !window.matchMedia(MENOS_MOVIMIENTO).matches,
+    () => false,
+  );
+}
+
+/** true mientras el elemento está en pantalla (con `unaVez`, queda en true después de verse). */
+function useEnPantalla<T extends HTMLElement>(umbral = 0.35, unaVez = false) {
+  const ref = useRef<T>(null);
+  const [enPantalla, setEnPantalla] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const observador = new IntersectionObserver(
+      ([e]) => {
+        setEnPantalla(e.isIntersecting);
+        if (unaVez && e.isIntersecting) observador.disconnect();
+      },
+      { threshold: umbral },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, [umbral, unaVez]);
+  return [ref, enPantalla] as const;
+}
+
+/**
+ * Título de la intro con las palabras largas (6+ letras) encendiéndose en coral de a una, en ronda.
+ * El texto viene del panel, así que las palabras clave se eligen solas por largo.
+ */
+function TituloEncendido({ id, texto }: { id: string; texto: string }) {
+  const moverse = usePuedeMoverse();
+  const [ref, enPantalla] = useEnPantalla<HTMLDivElement>();
+  const palabras = texto.split(/\s+/).filter(Boolean);
+  const claves = palabras.flatMap((p, i) => (p.replace(/[^\p{L}]/gu, '').length >= 6 ? [i] : []));
+  const [actual, setActual] = useState(-1);
+
+  useEffect(() => {
+    if (!moverse || !enPantalla || !claves.length) return;
+    let paso = -1;
+    const avanzar = () => {
+      paso = (paso + 1) % claves.length;
+      setActual(claves[paso]);
+    };
+    let intervalo: ReturnType<typeof setInterval> | undefined;
+    const arranque = setTimeout(() => {
+      avanzar();
+      intervalo = setInterval(avanzar, PALABRA_MS);
+    }, 400);
+    return () => {
+      clearTimeout(arranque);
+      clearInterval(intervalo);
+      setActual(-1);
+    };
+    // claves depende solo del texto
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moverse, enPantalla, texto]);
+
+  return (
+    <div ref={ref}>
+      <Titulo id={id}>
+        {palabras.map((p, i) => (
+          <Fragment key={i}>
+            {i > 0 && ' '}
+            <span className={`${styles.palabra} ${i === actual ? styles.palabraEncendida : ''}`}>{p}</span>
+          </Fragment>
+        ))}
+      </Titulo>
+    </div>
+  );
+}
+
+/** Tarjeta "Por qué elegir Bravas": el borde coral se dibuja de arriba hacia abajo al aparecer. */
+function TarjetaPorque({ titulo, subtitulo, descripcion }: { titulo: string; subtitulo: string; descripcion: string }) {
+  const moverse = usePuedeMoverse();
+  const [ref, dibujada] = useEnPantalla<HTMLDivElement>(0.3, true);
+  // Sin JS o sin movimiento queda todo a la vista; con movimiento arranca oculto y se dibuja una vez.
+  const estado = !moverse ? '' : dibujada ? styles.tarjetaDibujada : styles.tarjetaEsperando;
+
+  return (
+    <div className={styles.destacado} data-revelar>
+      <div ref={ref} className={`${styles.destacadoInterior} ${estado}`}>
+        <span className={styles.destacadoBorde} aria-hidden="true" />
+        <h3 className={styles.destacadoTitulo}>{titulo}</h3>
+        <p className={styles.destacadoBajada}>{subtitulo}</p>
+        {descripcion && <Parrafos texto={descripcion} className={`${styles.texto} ${styles.destacadoTexto}`} />}
+      </div>
+    </div>
+  );
+}
+
 export function PaginaServicios({ pagina, intro, areas, metodologia, plataformas, preguntas }: DatosServicios) {
   const raiz = useRevelar();
   return (
@@ -76,14 +178,14 @@ export function PaginaServicios({ pagina, intro, areas, metodologia, plataformas
         <div className={styles.dosColumnas}>
           <div data-revelar>
             <Etiqueta>{intro.titulo}</Etiqueta>
-            <Titulo id="intro-titulo">{intro.subtitulo}</Titulo>
+            <TituloEncendido id="intro-titulo" texto={intro.subtitulo} />
             {intro.descripcion && <Parrafos texto={intro.descripcion} className={styles.texto} />}
           </div>
-          <div className={styles.destacado} data-revelar>
-            <h3 className={styles.destacadoTitulo}>{intro.porqueTitulo}</h3>
-            <p className={styles.destacadoBajada}>{intro.porqueSubtitulo}</p>
-            {intro.porqueDescripcion && <Parrafos texto={intro.porqueDescripcion} className={styles.texto} />}
-          </div>
+          <TarjetaPorque
+            titulo={intro.porqueTitulo}
+            subtitulo={intro.porqueSubtitulo}
+            descripcion={intro.porqueDescripcion}
+          />
         </div>
       </Seccion>
 
