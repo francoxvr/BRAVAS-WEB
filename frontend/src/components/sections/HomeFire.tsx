@@ -555,40 +555,96 @@ export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome
 }
 
 /** Panel de ejemplo: sin números inventados. Siempre lleva el aviso de demostración. */
+const METRICAS_BASE = [0.62, 0.48, 0.36, 0.55]; // ancho de la rayita de cada tarjeta (sin cifras inventadas)
+const BARRAS_BASE = [34, 52, 41, 70, 61, 88, 76];
+const ACTUALIZAR_MS = 2400; // cada cuánto "se actualizan los datos" del panel
+
+/**
+ * Panel de demostración. Con JavaScript y sin "reducir movimiento" parece un dashboard en vivo: al aparecer
+ * crecen las barras de a una, las tarjetas cargan una rayita y el embudo se llena en orden; después barras y
+ * rayitas cambian suave cada tanto. Solo se mueve mientras se ve en pantalla. Sin eso, queda quieto como antes.
+ */
 function PanelDemostracion({ aviso }: { aviso: string }) {
   const metricas = ['Inversión', 'Leads', 'Ventas', 'Retorno'];
-  const barras = [34, 52, 41, 70, 61, 88, 76];
+  const panel = useRef<HTMLDivElement>(null);
+  const [vivo, setVivo] = useState(false);
+  const [encendido, setEncendido] = useState(false);
+  const [barras, setBarras] = useState(BARRAS_BASE.map(() => 1));
+  const [lineas, setLineas] = useState(METRICAS_BASE);
+
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setVivo(true);
+    let reloj: ReturnType<typeof setInterval> | undefined;
+    // Variación suave alrededor del valor original, para que el gráfico no pierda su forma
+    const variar = (base: number, rango: number) => Math.max(0.2, Math.min(1, base + (Math.random() * 2 - 1) * rango));
+    const observador = new IntersectionObserver(
+      ([e]) => {
+        clearInterval(reloj);
+        if (!e.isIntersecting) return;
+        setEncendido(true);
+        reloj = setInterval(() => {
+          setBarras(BARRAS_BASE.map(() => variar(0.9, 0.12)));
+          setLineas(METRICAS_BASE.map((b) => variar(b, 0.15)));
+        }, ACTUALIZAR_MS);
+      },
+      { threshold: 0.3 },
+    );
+    observador.observe(el);
+    return () => {
+      clearInterval(reloj);
+      observador.disconnect();
+    };
+  }, []);
+
+  // La aparición al hacer scroll va en el envoltorio: React reescribe las clases del panel al encenderse
   return (
-    <figure className={styles.panel} data-revelar>
-      <div className={styles.panelCabecera}>
-        <span className={styles.panelEtiqueta}>Demostración</span>
-        <span className={styles.panelPuntos} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
-      <div className={styles.metricas} aria-hidden="true">
-        {metricas.map((m) => (
-          <div key={m} className={styles.metrica}>
-            <small>{m}</small>
-            <b>—</b>
-          </div>
-        ))}
-      </div>
-      <div className={styles.barras} aria-hidden="true">
-        {barras.map((alto, i) => (
-          <i key={i} style={{ height: `${alto}%` }} />
-        ))}
-      </div>
-      <div className={styles.embudo} aria-hidden="true">
-        {['Consultas', 'Leads calificados', 'Ventas'].map((paso, i) => (
-          <span key={paso} style={{ width: `${100 - i * 24}%` }}>
-            {paso}
+    <div data-revelar>
+      <figure
+        ref={panel}
+        className={`${styles.panel} ${vivo ? styles.panelVivo : ''} ${encendido ? styles.panelEncendido : ''}`}
+      >
+        <div className={styles.panelCabecera}>
+          <span className={styles.panelEtiqueta}>Demostración</span>
+          <span className={styles.panelPuntos} aria-hidden="true">
+            <i />
+            <i />
+            <i />
           </span>
-        ))}
-      </div>
-      <figcaption className={styles.panelAviso}>{aviso}</figcaption>
-    </figure>
+        </div>
+        <div className={styles.metricas} aria-hidden="true">
+          {metricas.map((m, i) => (
+            <div key={m} className={styles.metrica}>
+              <small>{m}</small>
+              <b>
+                <span className={styles.metricaGuion}>—</span>
+                <span
+                  className={styles.metricaLinea}
+                  style={{ ['--ancho' as string]: lineas[i], transitionDelay: lineas === METRICAS_BASE ? `${300 + i * 120}ms` : '0ms' }}
+                />
+              </b>
+            </div>
+          ))}
+        </div>
+        <div className={styles.barras} aria-hidden="true">
+          {BARRAS_BASE.map((alto, i) => (
+            <i
+              key={i}
+              style={{ height: `${alto}%`, ['--escala' as string]: barras[i], ['--demora' as string]: `${i * 90}ms` }}
+            />
+          ))}
+        </div>
+        <div className={styles.embudo} aria-hidden="true">
+          {['Consultas', 'Leads calificados', 'Ventas'].map((paso, i) => (
+            <span key={paso} style={{ width: `${100 - i * 24}%`, ['--demora' as string]: `${900 + i * 350}ms` }}>
+              {paso}
+            </span>
+          ))}
+        </div>
+        <figcaption className={styles.panelAviso}>{aviso}</figcaption>
+      </figure>
+    </div>
   );
 }
