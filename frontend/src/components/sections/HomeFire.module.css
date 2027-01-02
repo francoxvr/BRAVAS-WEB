@@ -788,6 +788,82 @@
   letter-spacing: -0.01em;
 }
 
+/* Órbita viva: los tres colores del degradé van rotando de lugar y una luz recorre el óvalo */
+.orbitaLuz {
+  stroke: #ff5c7a;
+  stroke-dasharray: 90 910;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 92, 122, 0.85));
+}
+
+.orbitaViva .orbitaLuz {
+  opacity: 1;
+  animation: orbitaGira 6s linear infinite;
+}
+
+.orbitaViva .orbitaParada1 {
+  animation: orbitaColor1 9s linear infinite;
+}
+
+.orbitaViva .orbitaParada2 {
+  animation: orbitaColor2 9s linear infinite;
+}
+
+.orbitaViva .orbitaParada3 {
+  animation: orbitaColor3 9s linear infinite;
+}
+
+@keyframes orbitaGira {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@keyframes orbitaColor1 {
+  0%, 100% { stop-color: #7722a9; }
+  33% { stop-color: #f04b86; }
+  66% { stop-color: #ff9160; }
+}
+
+@keyframes orbitaColor2 {
+  0%, 100% { stop-color: #f04b86; }
+  33% { stop-color: #ff9160; }
+  66% { stop-color: #7722a9; }
+}
+
+@keyframes orbitaColor3 {
+  0%, 100% { stop-color: #ff9160; }
+  33% { stop-color: #7722a9; }
+  66% { stop-color: #f04b86; }
+}
+
+/* Tarjetas: entran de a una y después flotan suave, en ola */
+.logosEsperando li {
+  opacity: 0;
+  scale: 0.85;
+}
+
+.logosVivos li {
+  transition: opacity 0.5s ease, scale 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transition-delay: calc(0.3s + var(--k) * 0.12s);
+  animation: tarjetaFlota 4s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.7s);
+}
+
+.logosPausados li {
+  animation-play-state: paused;
+}
+
+.logosVivos li:hover {
+  scale: 1.06;
+  transition-delay: 0s;
+}
+
+@keyframes tarjetaFlota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
 /* Medios tradicionales: ícono de línea violeta y nombre, separados por líneas finas */
 .medios {
   list-style: none;

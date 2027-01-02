@@ -608,6 +608,30 @@ export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome
   const logoDe = (p: { nombre: string; logo?: string | null }) => p.logo || LOGOS[p.nombre.trim().toLowerCase()] || null;
   const digitales = lista.filter((p) => logoDe(p));
   const medios = lista.filter((p) => !logoDe(p));
+  const moverse = usePuedeMoverse();
+  const orbita = useRef<HTMLDivElement>(null);
+  const [enPantalla, setEnPantalla] = useState(false);
+  const [visto, setVisto] = useState(false);
+
+  useEffect(() => {
+    const el = orbita.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const observador = new IntersectionObserver(
+      ([e]) => {
+        setEnPantalla(e.isIntersecting);
+        if (e.isIntersecting) setVisto(true);
+      },
+      { threshold: 0.3 },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  // Con movimiento: la órbita cambia de colores y una luz la recorre; las tarjetas entran de a una y flotan.
+  // Todo se pausa fuera de pantalla. Las clases van en el svg y la lista (no en .orbita, que usa data-revelar).
+  const orbitaViva = moverse && enPantalla ? styles.orbitaViva : '';
+  const logosEstado = !moverse ? '' : visto ? `${styles.logosVivos} ${enPantalla ? '' : styles.logosPausados}` : styles.logosEsperando;
+
   return (
     <Seccion id="plataformas" aria-labelledby="plat-titulo">
       <div className={styles.encabezado} data-revelar>
@@ -616,20 +640,33 @@ export function Plataformas({ etiqueta, titulo, bajada, lista, nota }: DatosHome
         <Bajada>{bajada}</Bajada>
       </div>
       {digitales.length > 0 && (
-        <div className={styles.orbita} data-revelar>
-          <svg className={styles.orbitaLinea} viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+        <div ref={orbita} className={styles.orbita} data-revelar>
+          <svg className={`${styles.orbitaLinea} ${orbitaViva}`} viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="plat-orbita" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#7722A9" />
-                <stop offset=".53" stopColor="#F04B86" />
-                <stop offset="1" stopColor="#FF9160" />
+                <stop offset="0" stopColor="#7722A9" className={styles.orbitaParada1} />
+                <stop offset=".53" stopColor="#F04B86" className={styles.orbitaParada2} />
+                <stop offset="1" stopColor="#FF9160" className={styles.orbitaParada3} />
               </linearGradient>
             </defs>
             <ellipse cx="500" cy="100" rx="490" ry="78" fill="none" stroke="url(#plat-orbita)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            {moverse && (
+              <ellipse
+                className={styles.orbitaLuz}
+                cx="500"
+                cy="100"
+                rx="490"
+                ry="78"
+                fill="none"
+                pathLength={1000}
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            )}
           </svg>
-          <ul className={styles.plataformasLogos}>
-            {digitales.map((p) => (
-              <li key={p.nombre}>
+          <ul className={`${styles.plataformasLogos} ${logosEstado}`}>
+            {digitales.map((p, k) => (
+              <li key={p.nombre} style={{ ['--k' as string]: k }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, tal cual */}
                 <img src={logoDe(p)!} alt="" loading="lazy" decoding="async" />
                 <span>{p.nombre}</span>
