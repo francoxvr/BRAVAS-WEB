@@ -38,6 +38,8 @@ export function useRevelar() {
 
 const PASO_MS = 1100; // lo que tarda en cargarse cada barra
 const PAUSA_FINAL_MS = 2600; // cuánto queda completo antes de volver a empezar
+const VACIAR_MS = 650; // las barras se vacían antes de volver a cargar la primera
+const ESPERA_INICIAL_MS = 900; // deja terminar la aparición del bloque antes de la primera barra
 
 /**
  * Recorrido comercial animado: la barra de cada paso se carga de izquierda a derecha, el paso activo se
@@ -57,15 +59,17 @@ function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: str
     setAnimar(true);
     let reloj: ReturnType<typeof setTimeout> | undefined;
     let paso = -1;
+    // -1 = todas vacías · 0…n-1 = ese paso cargándose · n = todas llenas
     const avanzar = () => {
-      paso = paso >= pasos.length ? 0 : paso + 1;
+      paso = paso >= pasos.length ? -1 : paso + 1;
       setActivo(paso);
-      reloj = setTimeout(avanzar, paso === pasos.length ? PAUSA_FINAL_MS : paso === 0 ? PASO_MS + 150 : PASO_MS);
+      const espera = paso === pasos.length ? PAUSA_FINAL_MS : paso === -1 ? VACIAR_MS : PASO_MS;
+      reloj = setTimeout(avanzar, espera);
     };
     const observador = new IntersectionObserver(
       ([e]) => {
         clearTimeout(reloj);
-        if (e.isIntersecting) reloj = setTimeout(avanzar, paso < 0 ? 500 : PASO_MS);
+        if (e.isIntersecting) reloj = setTimeout(avanzar, paso < 0 ? ESPERA_INICIAL_MS : PASO_MS);
       },
       { threshold: 0.35 },
     );

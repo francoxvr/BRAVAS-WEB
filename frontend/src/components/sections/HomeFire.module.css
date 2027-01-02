@@ -1116,19 +1116,30 @@
 
 .recorridoAnimado .pasoLleno:not(:last-child)::after {
   opacity: 1;
+  transition: opacity 0.3s ease, transform 0.35s ease;
 }
 
+/* Mientras carga la barra, la flecha se acerca; cuando la barra llega, crece y empuja hacia el paso siguiente */
 .recorridoAnimado .pasoActivo:not(:last-child)::after {
-  opacity: 1;
-  animation: flechaEmpuja 0.55s ease-in-out infinite alternate;
+  animation: flechaLlega 1.1s linear forwards;
 }
 
-@keyframes flechaEmpuja {
-  from {
-    transform: translateX(-6px);
+@keyframes flechaLlega {
+  0% {
+    opacity: 0.3;
+    transform: translateX(-8px) scale(1);
   }
-  to {
-    transform: translateX(6px);
+  75% {
+    opacity: 1;
+    transform: translateX(0) scale(1.05);
+  }
+  90% {
+    opacity: 1;
+    transform: translateX(6px) scale(1.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(4px) scale(1.45);
   }
 }
 
