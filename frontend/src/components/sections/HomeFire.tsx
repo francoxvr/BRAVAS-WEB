@@ -36,7 +36,7 @@ export function useRevelar() {
   return raiz;
 }
 
-const PASO_MS = 1100; // lo que tarda la flecha en cruzar cada paso
+const PASO_MS = 1800; // lo que tarda la flecha en cruzar cada paso
 const PAUSA_FINAL_MS = 2600; // cuánto queda completo antes de volver a empezar
 const VACIAR_MS = 700; // la línea se vacía antes de volver a arrancar
 const ESPERA_INICIAL_MS = 900; // deja terminar la aparición del bloque antes de arrancar
