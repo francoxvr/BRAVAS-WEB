@@ -36,16 +36,16 @@ export function useRevelar() {
   return raiz;
 }
 
-const PASO_MS = 1100; // lo que tarda en cargarse cada barra
+const PASO_MS = 1100; // lo que tarda la flecha en cruzar cada paso
 const PAUSA_FINAL_MS = 2600; // cuánto queda completo antes de volver a empezar
-const VACIAR_MS = 650; // las barras se vacían antes de volver a cargar la primera
-const ESPERA_INICIAL_MS = 900; // deja terminar la aparición del bloque antes de la primera barra
+const VACIAR_MS = 700; // la línea se vacía antes de volver a arrancar
+const ESPERA_INICIAL_MS = 900; // deja terminar la aparición del bloque antes de arrancar
 
 /**
- * Recorrido comercial animado: la barra de cada paso se carga de izquierda a derecha, el paso activo se
- * ilumina en coral y la flecha empuja hacia el siguiente; al llegar al final queda completo un momento y
- * vuelve a empezar. Solo anima mientras se ve en pantalla. Sin JavaScript o con "reducir movimiento",
- * se ve quieto y completo, como antes.
+ * Recorrido comercial animado: una sola línea se carga del primer paso al último con una flecha en la punta,
+ * y cada paso se ilumina en coral mientras la flecha lo cruza. Al llegar al final queda completo un momento,
+ * se vacía y vuelve a empezar. Solo anima mientras se ve en pantalla. Sin JavaScript o con "reducir
+ * movimiento", se ve quieto y completo, como antes.
  */
 function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: string }[] }) {
   const lista = useRef<HTMLOListElement>(null);
@@ -59,7 +59,7 @@ function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: str
     setAnimar(true);
     let reloj: ReturnType<typeof setTimeout> | undefined;
     let paso = -1;
-    // -1 = todas vacías · 0…n-1 = ese paso cargándose · n = todas llenas
+    // -1 = vacío · 0…n-1 = la flecha cruzando ese paso · n = completo
     const avanzar = () => {
       paso = paso >= pasos.length ? -1 : paso + 1;
       setActivo(paso);
@@ -69,7 +69,12 @@ function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: str
     const observador = new IntersectionObserver(
       ([e]) => {
         clearTimeout(reloj);
-        if (e.isIntersecting) reloj = setTimeout(avanzar, paso < 0 ? ESPERA_INICIAL_MS : PASO_MS);
+        // Si sale de pantalla a mitad de camino, al volver arranca de cero para que la línea y los pasos coincidan
+        if (e.isIntersecting) {
+          paso = -1;
+          setActivo(-1);
+          reloj = setTimeout(avanzar, ESPERA_INICIAL_MS);
+        }
       },
       { threshold: 0.35 },
     );
@@ -80,10 +85,21 @@ function RecorridoAnimado({ pasos }: { pasos: { titulo: string; descripcion: str
     };
   }, [pasos.length]);
 
+  const viajando = activo >= 0;
   // La aparición al hacer scroll va en un envoltorio: React reescribe las clases de la lista y de cada paso
   // a cada avance, y se llevaría la clase "visible" que agrega useRevelar.
   return (
-    <div data-revelar>
+    <div data-revelar className={styles.recorridoMarco}>
+      {animar && (
+        <span
+          className={`${styles.viaje} ${viajando ? styles.viajando : ''}`}
+          style={{ ['--viaje-ms' as string]: `${pasos.length * PASO_MS}ms` }}
+          aria-hidden="true"
+        >
+          <span className={styles.viajeLinea} />
+          <span className={styles.viajeFlecha}>→</span>
+        </span>
+      )}
       <ol
         ref={lista}
         className={`${styles.recorrido} ${styles.recorridoClaro} ${animar ? styles.recorridoAnimado : ''}`}
